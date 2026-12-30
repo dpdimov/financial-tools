@@ -17,22 +17,34 @@ Every tool in this guide follows this pattern:
 
 When you're using these tools, pay attention not just to what the inputs *are*, but to **why these specific inputs were chosen** as the right decomposition of the problem. Each tool section includes a subsection called *"How the Problem Is Decomposed"* that makes this explicit. Understanding this decomposition logic is far more transferable than memorising any single formula — it teaches you how to build models for questions that no existing tool covers.
 
-The tools are presented in a logical learning sequence:
+The tools follow the same three groups as the menu: understand the business, project it, then fund it. Work through them in order, or go straight to the one that matches your question.
+
+**Business.** What the venture does, who it serves and whether each customer pays.
 
 | # | Tool | Core Question |
 |---|------|---------------|
 | 1 | [Business Modelling](#1-business-modelling) | How does this business create and capture value? |
 | 2 | [Market Projection](#2-market-projection) | How large is the opportunity, realistically? |
-| 3 | [Risk Visualizer](#3-risk-visualizer) | What must go right for this venture to succeed? |
-| 4 | [VC Valuation](#4-vc-valuation) | What is this company worth today? |
-| 5 | [Cap Table](#5-cap-table) | Who owns what, and what happens at exit? |
-| 6 | [J-Curve Explorer](#6-j-curve-explorer) | What does the startup's cash journey look like? |
-| 7 | [Financial Model](#7-financial-model) | Can this business sustain itself financially? |
-| 8 | [LTV Analyzer](#8-ltv-analyzer) | How much is a customer worth over their lifetime? |
-| 9 | [CAC Analyzer](#9-cac-analyzer) | What does it cost to acquire a customer? |
-| 10 | [Cash Management](#10-cash-management) | Why can a profitable business run out of cash? |
-| 11 | [Venture Loan](#11-venture-loan) | How do convertible note terms translate into ownership? |
-| 12 | [Sensitivity & Monte Carlo](#12-sensitivity-monte-carlo) | Which assumption matters most, and how wide is the range of outcomes? |
+| 3 | [LTV Analyzer](#3-ltv-analyzer) | How much is a customer worth over their lifetime? |
+| 4 | [CAC Analyzer](#4-cac-analyzer) | What does it cost to acquire a customer? |
+
+**Projections.** What that adds up to over five years, in profit and in cash.
+
+| # | Tool | Core Question |
+|---|------|---------------|
+| 5 | [Financial Model](#5-financial-model) | Can this business sustain itself financially? |
+| 6 | [Cash Management](#6-cash-management) | Why can a profitable business run out of cash? |
+| 7 | [J-Curve Explorer](#7-j-curve-explorer) | What does the startup's cash journey look like? |
+| 8 | [Sensitivity & Monte Carlo](#8-sensitivity-monte-carlo) | Which assumption matters most, and how wide is the range of outcomes? |
+
+**Investment.** What the risks are, what the venture is worth and who owns it.
+
+| # | Tool | Core Question |
+|---|------|---------------|
+| 9 | [Risk Visualizer](#9-risk-visualizer) | What must go right for this venture to succeed? |
+| 10 | [VC Valuation](#10-vc-valuation) | What is this company worth today? |
+| 11 | [Cap Table](#11-cap-table) | Who owns what, and what happens at exit? |
+| 12 | [Venture Loan](#12-venture-loan) | How do convertible note terms translate into ownership? |
 
 ---
 
@@ -80,13 +92,13 @@ Activities from the Market Interface flow here automatically. You then attach Re
 - **Direct or Indirect** (is it attributable to a specific revenue stream?)
 
 **Financial Model Architecture (Output)**
-A tree view showing the complete chain: Customer Type → Revenue Stream → Channel → Activity → Resource. This is the skeleton that the Financial Model tool (Tool 8) will put numbers on.
+A tree view showing the complete chain: Customer Type → Revenue Stream → Channel → Activity → Resource. This is the skeleton that the Financial Model tool will put numbers on.
 
 ### How to Think About the Inputs
 
 **Start from the customer, not the product.** The tool deliberately forces you to begin with "Who pays?" and "What do they pay for?" before asking "What do we need to deliver it?" This is how investors think about businesses — and it's a useful discipline even if you find it unnatural at first.
 
-**Revenue type matters enormously.** The choice between subscription, contract, item-sold, and usage-based isn't cosmetic — it determines your entire cash flow profile, working capital needs, and growth dynamics. A subscription business and an item-sold business with identical annual revenue will have completely different financial models. If you're not sure why, that's exactly what Tools 8-11 are designed to show you.
+**Revenue type matters enormously.** The choice between subscription, contract, item-sold, and usage-based isn't cosmetic — it determines your entire cash flow profile, working capital needs, and growth dynamics. A subscription business and an item-sold business with identical annual revenue will have completely different financial models. If you're not sure why, that's exactly what the Financial Model, LTV Analyzer, CAC Analyzer and Cash Management tools are designed to show you.
 
 **Watch for shared entities.** When a channel or activity serves multiple revenue streams, the tool marks it as "shared." That's a feature, not a problem — shared infrastructure creates operating leverage. If you have too few shared elements, your cost structure may not scale. If everything is shared, you may lack focus.
 
@@ -96,7 +108,7 @@ A tree view showing the complete chain: Customer Type → Revenue Stream → Cha
 - Fixed + Indirect: Overhead (e.g., office rent). These create operating leverage — good at scale, dangerous when small.
 - Variable + Indirect: Shared services that scale (e.g., customer support). Often the hardest to manage.
 
-**The output tree is your financial model blueprint.** Before moving to Tool 8, study this tree. Every branch on the revenue side needs a pricing assumption. Every branch on the cost side needs a £ figure and a behaviour rule. If the tree doesn't make sense to you, the financial model won't either.
+**The output tree is your financial model blueprint.** Before moving to the Financial Model, study this tree. Every branch on the revenue side needs a pricing assumption. Every branch on the cost side needs a £ figure and a behaviour rule. If the tree doesn't make sense to you, the financial model won't either.
 
 ---
 
@@ -186,340 +198,180 @@ SOM = cumulative_customers × average_price
 
 ---
 
-## 3. Risk Visualizer
+## 3. LTV Analyzer
 
 ### What It Does
 
-Models startup risk as a series of nine independent milestone gates. The key insight: risks compound multiplicatively, not additively. That distinction matters enormously, and most people get it wrong.
+Calculates Customer Lifetime Value — the total gross profit a customer generates over their entire relationship with the business — across six revenue model archetypes.
 
 ### How the Problem Is Decomposed
 
-The question is: *"How risky is this venture?"* — typically answered with vague language ("it's high-risk") that obscures more than it reveals.
-
-The tool breaks aggregate risk into **independent milestone gates**, each with two measurable dimensions:
+The question is: *"How much is a customer worth?"* — a question that can't be answered as a single estimate but breaks apart naturally into three factors.
 
 ```
-"How risky is this venture?"
+"How much is a customer worth?"
   │
-  ├─ DECOMPOSE into sequential milestones
-  │    ├─ Problem-Solution Fit   → "Is the problem real and our solution valid?"
-  │    ├─ Team Assembly          → "Can we build the right team?"
-  │    ├─ Technology Readiness   → "Can we build the product?"
-  │    ├─ Product Development    → "Can we ship it?"
-  │    ├─ Product-Market Fit     → "Do customers want it?"
-  │    ├─ Unit Economics         → "Can we make money per customer?"
-  │    ├─ Scalable Growth        → "Can we grow efficiently?"
-  │    ├─ Capital Structure      → "Can we fund the growth?"
-  │    └─ Cash Flow Positive     → "Can we sustain ourselves?"
+  ├─ REVENUE PER PERIOD: "How much do they pay while they're here?"
+  │    ├─ Base price/ARPU     → what they pay initially
+  │    └─ Expansion/growth    → how spending changes over time
+  │         ├─ Subscription: expansion revenue rate
+  │         ├─ Transactional: basket growth rate
+  │         ├─ Contract: upsell on renewal
+  │         ├─ Marketplace: GMV growth per user
+  │         └─ Usage: consumption growth rate
   │
-  ├─ PER MILESTONE: two dimensions
-  │    ├─ Probability of failure → how likely is it that this gate blocks us?
-  │    └─ Time to resolve        → how long until we know?
+  ├─ DURATION: "How long do they stay?"
+  │    ├─ Churn rate          → probability of leaving each period
+  │    └─ Average lifespan    → 1 ÷ churn rate
+  │         (varies by model: monthly, annual, or at renewal points)
   │
-  └─ RECOMBINE multiplicatively
-       Success = (1−r₁) × (1−r₂) × ... × (1−r₉)
-       Required Multiple = 1 / Success
-       Required IRR = f(Required Multiple, Remaining Time)
+  └─ PROFITABILITY: "How much do we keep from each £?"
+       ├─ Gross margin %      → revenue minus direct costs
+       └─ Upfront costs       → onboarding, implementation, acquisition discount
 ```
 
-The decomposition works because each milestone represents a *qualitatively different* type of risk — market risk, technology risk, execution risk, financial risk. Lumping them into a single "risk level" loses the diagnostic power. By separating them, you can see which specific gate poses the greatest threat, how much de-risking each achievement provides, and what return profile investors need to compensate for the remaining uncertainty. The multiplicative recombination reflects the reality that *all* gates must be passed — failure at any one is fatal.
+The decomposition `LTV = Revenue per Period × Duration × Margin − Upfront Costs` reveals why LTV is so sensitive to churn: duration is the *multiplicative* term. Doubling the price doubles LTV linearly. Halving churn doubles LTV through the duration term — and if there is revenue expansion, the compounding over a longer lifetime creates a super-linear effect. That seemingly small difference in churn — say 1% versus 2.1% per month — can be the difference between a viable business and one that bleeds money on every cohort.
+
+The six revenue models are not six different tools — they are six different decompositions of "revenue per period," reflecting the different mechanics by which customers generate value. The duration and margin logic is structurally identical across all six. Recognising this shared structure beneath the model-specific details is the analytical payoff.
 
 ### Computational Structure
 
+**Core pattern (month-by-month iteration):**
 ```
-Composite Risk = 1 − (1−r₁) × (1−r₂) × ... × (1−r₉)    [unachieved milestones only]
-Success Probability = 1 − Composite Risk
-Required Return Multiple = 1 / Success Probability
-Required IRR = (Required Multiple)^(1/Remaining Years) − 1
+retention = 1.0
+For each month:
+    retention × = (1 − churn_rate)
+    revenue = base_price × growth_factor^month × retention
+    cumulative += revenue
+
+LTV = cumulative_revenue × gross_margin% − upfront_costs
 ```
 
-**Nine Milestones** (default sequence, 60 months in total to match a five-year plan):
-1. Problem-Solution Fit (40% risk, 4 months)
-2. Team Assembly (35% risk, 4 months)
-3. Technology Readiness (30% risk, 9 months)
-4. Product Development (25% risk, 6 months)
-5. Product-Market Fit (22% risk, 9 months)
-6. Unit Economics Validation (18% risk, 7 months)
-7. Scalable Growth (15% risk, 7 months)
-8. Favourable Capital Structure (15% risk, 4 months)
-9. Cash Flow Positive (12% risk, 10 months)
+**Model-specific mechanics:**
+- *Subscription:* Net churn = max(0.1%, churn − expansion_rate). Expansion revenue reduces effective churn.
+- *Transactional:* Retention drops at annual intervals. Basket size grows yearly.
+- *Contract:* Discrete renewal points. ACV increases by upsell% at each renewal.
+- *Marketplace:* GMV per user grows monthly. Take rate determines revenue share.
+- *Usage:* Monthly usage grows with a floor at minimum commitment.
+
+**Unit Economics:**
+```
+CAC = (sales_spend + marketing_spend) / customers_acquired
+LTV:CAC Ratio = LTV / CAC
+Months to Payback = CAC / (monthly_ARPU × gross_margin%)
+```
 
 ### How to Think About the Inputs
 
-**Multiplicative risk is unintuitive — and that's the point.** If you have five milestones each with "only" 20% failure probability, your overall success probability is not 80% — it's 0.8⁵ = 33%. That tells you something important about why most startups fail even when each individual risk seems manageable.
+**Churn is the most powerful lever in the entire tool.** Small changes in monthly churn produce enormous LTV changes. At 5% monthly churn, average lifespan = 20 months. At 3%, it's 33 months — a 65% increase in lifetime from a 2-percentage-point improvement. This is why retention is often called the most important startup metric. If you can't make the unit economics work by adjusting churn, nothing else will save you.
 
-**The risk slider for each milestone is a subjective judgment, and that's fine.** The tool isn't claiming precision. It's forcing you to have an explicit conversation about *where* the risk lies. A team that sets Problem-Solution Fit at 10% risk should be able to explain what evidence supports that confidence. If they can't, the number is wishful thinking.
+**Expansion revenue can create "negative net churn" — the holy grail.** If existing customers increase their spending (through upsells, usage growth, or price increases) faster than other customers leave, your revenue from existing cohorts *grows* over time even with some churn. Set the expansion rate slider above the churn rate and watch what happens to LTV. This is how the best SaaS companies grow.
 
-**Toggle milestones to "achieved" to see their de-risking impact.** This is the most instructive exercise. Watch how each achievement drops the composite risk and required return multiple. Early milestones (Problem-Solution Fit, Team) often have the highest individual risk — achieving them has outsized impact on the overall picture.
+**Gross margin scales LTV linearly, but upfront costs reduce it by a fixed amount.** A £10 onboarding cost is trivial for a £500 LTV customer but devastating for a £15 LTV customer. Make sure the ratio is sensible for your model.
 
-**The Required Multiple tells you what investors need.** If the composite risk implies a 10% success probability, investors need a 10x return to break even *in expectation*. This is why early-stage investors demand such high potential returns — it's not greed, it's arithmetic. The maths requires it.
+**The retention curve tells you whether your product has found fit.** A steep early decline that flattens out (an "L-shape") suggests you lose uncommitted users quickly but retain engaged ones indefinitely. A steady linear decline suggests ongoing dissatisfaction. The *shape* matters as much as the level.
 
-**Required IRR connects risk to time.** A 10x return over 3 years requires a 115% IRR. The same 10x over 7 years requires "only" 39% IRR. This is why investors care about both the magnitude of risk *and* how long it takes to resolve. The months input for each milestone directly affects this calculation.
+**LTV:CAC ratio benchmarks:**
+- Below 1x: You lose money on every customer. Stop spending on acquisition.
+- 1-2x: Marginal; growth is self-defeating.
+- 2-3x: Acceptable if you're early and improving.
+- 3-5x: Healthy. This is the target for most businesses.
+- Above 5x: Either you're under-investing in growth or your CAC will rise as you scale.
 
-**Experiment with risk ordering.** What happens if you swap the highest-risk milestone to later in the sequence? The composite risk doesn't change (multiplication is commutative), but the *progression chart* changes — and that matters for fundraising. Investors want to see the biggest risks addressed earliest.
+**Months to payback is the cash flow constraint.** Even with a healthy LTV:CAC ratio, if payback takes 24 months, you need to fund 24 months of customer acquisition before seeing returns. Payback under 12 months is where businesses become self-funding.
+
+**Use the sensitivity analysis to identify your leverage point.** The tornado chart shows which parameter moves LTV the most when varied ±20%. If you increase churn by 20% and the model barely moves, churn isn't your critical assumption. But if you increase churn and the whole business becomes unviable, that's the assumption that needs the most evidence and attention.
 
 ---
 
-## 4. VC Valuation
+## 4. CAC Analyzer
 
 ### What It Does
 
-Triangulates a startup valuation using three approaches: DCF (discounted cash flow), comparable company multiples, and quality adjustments. The distinctive feature is a risk-adjusted discount rate that embeds survival probability — the risk that there may be no company at all, which is quite different from the risk that revenues might be volatile.
+Models customer acquisition cost through funnel mechanics and channel-by-channel attribution across five business archetypes. Shows not just what CAC is today, but how it evolves as you scale — which is where most projections go wrong.
 
 ### How the Problem Is Decomposed
 
-The question is: *"What is this company worth?"* — one of the hardest questions in finance, and especially hard for startups that may have no revenue, no profit, and a high probability of ceasing to exist.
+The question is: *"What does it cost to acquire a customer?"* — a question that seems simple (spend ÷ customers) but hides critical detail about *where* the cost comes from and *how* it changes.
 
-The tool breaks it into three independent estimation approaches, then blends them:
+The tool breaks it into three layers:
 
 ```
-"What is this company worth?"
+"What does it cost to acquire a customer?"
   │
-  ├─ APPROACH 1: Discounted Cash Flow
-  │    ├─ Revenue trajectory    → "What will revenue be in Years 1-5?"
-  │    │    └─ Current ARR × growth rates (year by year)
-  │    ├─ Profitability         → "How much cash does each £ of revenue generate?"
-  │    │    └─ Gross margin − operating expenses
-  │    ├─ Terminal value         → "What is it worth at Year 5?"
-  │    │    └─ Year 5 Revenue × exit multiple
-  │    └─ Discount rate          → "What rate reflects the risk?"
-  │         ├─ Base rate         → time value of money
-  │         └─ Survival risk     → probability of extinction
-  │              ├─ Survival rate  → % chance of reaching maturity
-  │              └─ Time horizon   → years until "established"
+  ├─ FUNNEL MECHANICS: "How do prospects become customers?"
+  │    ├─ Top-of-funnel volume → how many people enter?
+  │    └─ Stage conversion rates → what fraction survive each step?
+  │         ├─ SaaS: visitor → signup → activation → paid
+  │         ├─ E-commerce: visitor → product view → cart → checkout
+  │         ├─ Enterprise: lead → MQL → SQL → proposal → close
+  │         ├─ Marketplace: visitor → signup → first transaction → repeat
+  │         └─ Usage: docs visitor → signup → integration → activation
   │
-  ├─ APPROACH 2: Comparable Companies
-  │    ├─ Peer multiples        → "What do similar companies trade at?"
-  │    │    └─ Valuation ÷ Revenue for each comparable
-  │    └─ Apply median to current revenue
+  ├─ COST ATTRIBUTION: "Where does the money go?"
+  │    ├─ Channel spend        → budget per acquisition channel
+  │    ├─ Traffic attribution  → what % of top-of-funnel does each drive?
+  │    ├─ Overhead             → fixed marketing infrastructure costs
+  │    └─ Channel CAC          → each channel's cost per customer
   │
-  ├─ APPROACH 3: Quality Adjustment
-  │    └─ "Is this company better or worse than the comparables?"
-  │         ├─ Team quality       (weighted 20%)
-  │         ├─ Product quality    (weighted 20%)
-  │         ├─ Market quality     (weighted 15%)
-  │         ├─ Traction           (weighted 15%)
-  │         └─ Defensibility      (weighted 10%)
-  │
-  └─ BLEND: average across approaches → valuation range
+  └─ SCALING DYNAMICS: "How does CAC change over time?"
+       ├─ Organic traffic growth    → free traffic compounds (reduces CAC)
+       ├─ Paid cost inflation       → ad costs rise (increases CAC)
+       └─ Conversion improvement    → funnel optimisation (reduces CAC)
 ```
 
-The key decomposition insight is the **separation of operating performance from existential risk**. Traditional DCF uses a single discount rate to capture both the time value of money and company-specific risk. This tool separates them: the base rate handles time value, and the survival probability handles the risk that the company simply ceases to exist. That's more honest for startups, where the dominant risk isn't volatility around a forecast — it's that there may be no company at all.
+The first layer — funnel mechanics — is itself a decomposition. Rather than treating "getting a customer" as a single event, it breaks acquisition into sequential stages. This reveals the *bottleneck*: the stage with the lowest conversion rate is where most prospects are lost and where improvement has the highest leverage. You can work backwards — if you need 100 customers and the funnel converts at 2%, you need 5,000 visitors. What does that cost? That leads you to the second layer.
 
-The triangulation across three methods is itself a decomposition principle: no single method is reliable for startups, but consistent signals across methods increase confidence.
+The third layer — scaling dynamics — is what distinguishes a capital plan from a snapshot. CAC is not a fixed number. It changes as organic effects, competition, and optimisation interact over time.
 
 ### Computational Structure
 
-**Risk-Adjusted Discount Rate** (the core innovation)
+**Funnel throughput:**
 ```
-Annual failure rate = 1 − survival_rate^(1/years_to_established)
-Adjusted rate = (base_rate + failure_rate) / (1 − failure_rate)
-```
-Example: 35% survival over 4 years → 23% annual failure → 12% base rate becomes ~46% effective rate.
-
-The base rate is for the established company (the going concern), so it is the same at every round. Only survival risk changes, and that moves the risk-adjusted rate.
-
-**DCF**
-```
-Revenue[t] = Revenue[t-1] × (1 + growth_rate[t])
-Cash Flow[t] = Revenue[t] × gross_margin − Revenue[t] × opex%
-Terminal Value = Year 5 Revenue × terminal_multiple
-DCF = Σ(CF[t] / (1 + rate)^t) + Terminal Value / (1 + rate)⁵
-```
-Calculated twice: once with the base rate throughout, and once with risk. The risk-adjusted rate applies for the years to established, and the base rate after that. If becoming established takes longer than five years, the remaining risk is taken off the terminal value.
-
-**Rates & Multiples tab** (where the terminal multiple and the risk-adjusted rate come from)
-```
-Multiple of Year 5 EBIT, including Year 5  = (1 + r) / (r − g)
-Multiple of Year 5 EBIT, Years 6 onwards   = (1 + g) / (r − g)     (exactly 1.0x lower)
-Multiple of revenue, Years 6 onwards       = the line above × EBIT margin
-```
-The DCF counts Year 5 cash separately and uses a multiple of revenue, so compare your terminal multiple with the last line. Example: at a 12% rate, 3% growth and a 20% margin, 12.4x EBIT including Year 5 is 11.4x for later years, or 2.3x revenue.
-
-**Comparable Analysis**
-```
-Median multiple = median of (valuation / revenue) across comparable companies
-Comparable Value = current_revenue × median_multiple × quality_multiplier
+Customers = Top_of_Funnel × conversion_rate_1 × conversion_rate_2 × ... × conversion_rate_n
 ```
 
-**Quality Multiplier** (five factors, weighted)
+**Blended CAC:**
 ```
-Per factor: multiplier = 1 + ((score − 3) / 2) × weight
-Total = product of all five factors
+CAC = (Total_Channel_Spend + Total_Overhead) / Customers_Acquired
 ```
-Scores of 1–5 map to 0.7x–1.3x per factor (centred on neutral at 3).
 
-**Valuation Range:** Low/Mid/High blended from both approaches.
-
-**Seed Round tab** (for ventures with little or no revenue yet)
-
-The company view grows today's revenue, so it cannot value a venture that has none. The Seed Round tab works back from the Year 5 ambition instead, and values the investor's stake rather than the whole company:
+**Channel-level CAC (marketing channels):**
 ```
-Exit value = Exit-year revenue × exit multiple
-Investor share needed = Amount × (1 + market rate)^years
-                        ÷ (probability × exit value × (1 − later dilution))
-Post-money = Amount ÷ share        Pre-money = Post-money − Amount
+Channel_Customers = Top_of_Funnel × channel_traffic_share% × overall_conversion_rate
+Channel_CAC = Channel_Spend / Channel_Customers
 ```
-Venture risk enters once, as the probability of getting there. The rate covers only time and illiquidity, so do not raise it for risk as well.
+
+**Scaling trajectory (per month):**
+```
+Traffic[m] = base × (1 + organic_growth%)^m
+Spend[m] = base_spend × (1 + CPC_inflation%)^m + overhead
+Conversion[m] = base_rates × (1 + conversion_improvement%)^m
+CAC[m] = Spend[m] / Customers[m]
+```
 
 ### How to Think About the Inputs
 
-**The table of typical values is your starting point, not your answer.** For Series A it suggests a survival rate of 35% and 4 years to established. These are illustrative figures. The base discount rate does not change by round, because it belongs to the established company. If you believe a specific company is lower-risk than a typical Series A, adjust the survival rate upward — but be prepared to explain why.
+**The funnel is where operational truth lives.** Each conversion rate represents a real-world step where customers decide to continue or drop off. The biggest drop-off (lowest conversion rate) is your bottleneck. Improving a 2% conversion rate to 4% doubles your customer output. Improving a 50% rate to 55% barely moves the needle. Focus on the weakest link.
 
-**Survival rate is the single most powerful lever.** Moving survival from 35% to 50% dramatically reduces the risk-adjusted discount rate, which in turn dramatically increases the DCF valuation. That tells you something important: de-risking (Tool 3) is the most value-creative activity a startup can undertake. It's not just about reducing risk — it directly increases what the company is worth.
+**Top-of-funnel volume and conversion rates have inverse dynamics.** You can get more customers by increasing traffic (expensive, diminishing returns) or by improving conversion (often cheaper, compounding returns). The tool lets you experiment with both — try it. You'll find that conversion improvement is usually the higher-leverage move.
 
-**Growth rates should tell a story, not just go up.** The five individual growth rate inputs (Y1–Y5) let you model a trajectory. A typical pattern: high initial growth (100%+) that decelerates over time (to 30-50% by Year 5). Flat or accelerating growth over 5 years is rare. If your model shows that, ask yourself: is there a reason, or is this wishful thinking?
+**Channel CAC varies enormously — and that's the insight.** Organic/SEO might produce £30 CAC while paid social produces £200 CAC. Both contribute customers, but at very different economics. The channel mix donut and efficiency scatter reveal which channels deserve more budget and which to scale back.
 
-**Gross margin and OpEx% together determine your cash flow.** If gross margin is 70% and OpEx is 80% of revenue, your cash flow is *negative* — you're spending more on operations than you earn after COGS. This is normal for early-stage companies (they're investing in growth), but your growth rates need to be high enough that revenue eventually outpaces OpEx. If the crossover never happens in your projection, the business model has a structural problem.
+**Overhead gets allocated across all customers.** Marketing tools, design, analytics — these fixed costs are divided by total customers acquired. At low volume, overhead dominates CAC. At scale, channel spend dominates. This is why CAC naturally decreases with early growth (you're spreading overhead) before increasing again (paid channel saturation).
 
-**Terminal multiple deserves careful thought.** This single number often dominates the DCF. A 15x revenue multiple on Year 5 revenue assumes the market will value the company richly at maturity. Public SaaS companies trade at 5-15x revenue; most other sectors are lower. If your terminal multiple accounts for more than 70% of total DCF value, your valuation is essentially a bet on the exit, not on the cash flows. That's not necessarily wrong, but you should know it's happening. The Rates & Multiples tab shows the growth and profit margin your multiple depends on.
+**The scaling assumptions are the most strategically important inputs:**
+- *Organic growth rate:* Compounds monthly. Even 5%/month organic growth dramatically reduces CAC over 12-24 months as free traffic replaces paid.
+- *Paid cost inflation:* CPC and CPM tend to rise 2-5%/month as you exhaust cheap inventory and face more competition. Ignoring this makes projections dangerously optimistic.
+- *Conversion improvement:* A/B testing, UX improvements, and better targeting can improve conversion 1-3%/month — but these gains slow over time.
 
-**Quality scores are subjective — use them for relative comparison.** Score a company 3/5 on everything first (neutral baseline). Then ask: "Is this team *above average* or *below average* for companies at this stage?" Only move scores you can justify. The compounding effect matters: five scores of 4 (slightly above average) compound to a 1.16x multiplier — a meaningful 16% premium.
+**Project CAC over 12-24 months.** The trajectory chart is essential for capital planning. If CAC rises faster than revenue per customer, your unit economics deteriorate with growth — you're running faster to stand still. If CAC falls (due to organic growth and conversion improvement), growth becomes self-reinforcing.
 
-**Compare DCF and comparable valuations.** If the DCF is much higher than the comparable, your revenue projections may be too aggressive. If comparables are much higher, the market may be overvalued — or your projections are too conservative. The *gap* between the two methods is where the most useful conversation happens.
-
----
-
-## 5. Cap Table
-
-### What It Does
-
-Models equity ownership across multiple funding rounds, including option pools, anti-dilution protections, and liquidation preferences. Shows who owns what at each stage and — crucially — who gets what at exit, which is not the same thing.
-
-### How the Problem Is Decomposed
-
-The question is: *"Who owns what, and what does everyone get at exit?"* — a question that seems like simple arithmetic but becomes complex once you account for the legal and economic structures layered onto equity.
-
-The tool breaks it into two distinct sub-problems: **ownership tracking** and **proceeds distribution**:
-
-```
-"Who owns what, and who gets what?"
-  │
-  ├─ OWNERSHIP (computed per round, cumulative)
-  │    ├─ Share price          → "What is one share worth?"
-  │    │    └─ Pre-money valuation ÷ total pre-money shares
-  │    ├─ New shares issued    → "How many shares does the investor get?"
-  │    │    └─ Investment amount ÷ share price
-  │    ├─ Option pool          → "How many shares are reserved for employees?"
-  │    │    └─ Pool% × existing shares, with timing (pre/post money)
-  │    ├─ Anti-dilution        → "Are previous investors compensated for down rounds?"
-  │    │    └─ Share repricing via full ratchet or weighted average
-  │    └─ Ownership%           → shares held ÷ total shares (fully diluted)
-  │
-  └─ PROCEEDS (computed at exit)
-       ├─ Liquidation preferences → "Who gets paid first?"
-       │    └─ Each preferred investor: min(invested × multiple, remaining)
-       ├─ Participation rights    → "Do preferred investors also share the upside?"
-       │    └─ Pro-rata share of remainder, up to a cap
-       └─ Common distribution     → "What's left for founders and employees?"
-            └─ Residual ÷ common shares
-```
-
-Here's the thing: **ownership percentage and economic outcome are not the same thing**. A founder might hold 25% of shares but receive nothing at a low exit because of liquidation preferences. At a very high exit, preferences become irrelevant and ownership percentages govern. The tool separates the ownership calculation (mechanical, based on share counts) from the proceeds calculation (contractual, based on preference terms) precisely because these two systems can produce very different answers for the same person.
-
-### Computational Structure
-
-**Per Round:**
-```
-Share Price = Pre-Money Valuation / Pre-Money Total Shares
-New Investor Shares = Investment Amount / Share Price
-Post-Money = Pre-Money + Investment
-Ownership% = Shares / Total Shares
-```
-
-**Option Pool (pre-money timing):**
-```
-Pool Shares = Pool% × Existing Shares / (1 − Pool%)
-```
-Pre-money pools dilute founders *before* the new investor's price is set — a significant difference from post-money pools.
-
-**Anti-Dilution (on down rounds):**
-- Full Ratchet: Adjusted Shares = Invested / New Lower Price
-- Weighted Average: New Price = (Old Price × Old Shares + New Investment) / (Old Shares + New Shares)
-
-**Liquidation Waterfall (at exit):**
-1. Preferred shareholders paid first (newest to oldest): Invested × Preference Multiple
-2. Participating preferred: also get pro-rata share of remainder, up to a cap
-3. Common shareholders: split whatever remains
-
-### How to Think About the Inputs
-
-**Pre-money valuation is the negotiation.** Every other number flows from it. A higher pre-money means the founder gives up less ownership for the same investment. But a valuation that's too high creates a "down round" risk in the next raise — and that triggers anti-dilution clauses, which can be painful.
-
-**Option pool timing is not a detail — it's economics.** A 15% option pool created *pre-money* effectively reduces the founder's valuation, because the pool dilutes existing shareholders before the new share price is calculated. The same pool created *post-money* dilutes everyone equally, including the new investor. In practice, investors almost always insist on pre-money pools. Try switching between the two to see the ownership impact — the difference is larger than most founders expect.
-
-**Liquidation preferences protect downside, not upside.** A 1x non-participating preference means the investor gets their money back before anyone else — but then converts to common shares for the upside. A 1x *participating* preference means they get their money back *and* share in the upside. This distinction only matters when exit valuations are modest — which, statistically, is most of the time.
-
-**Run the exit waterfall at multiple valuations.** This is where the tool becomes really instructive. Compare exit distributions at a low exit (e.g., 1x the total invested), a modest exit (3-5x), and a large exit (10x+). At low exits, liquidation preferences dominate — founders may get nothing. At high exits, preferences become irrelevant and ownership percentages govern. The crossover point is where the real economics become visible.
-
-**Anti-dilution provisions are insurance that founders pay for.** Full ratchet is severe: if the next round is at a lower price, the protected investor's shares are repriced as if they'd invested at the lower price, issuing them additional shares. Weighted average is gentler. Toggle between the two during a down round scenario to see the dilution impact on founders.
-
-**Watch cumulative dilution across rounds.** After Seed, Series A, Series B with option pools at each stage, founders often hold 15-25% of the company. That's normal — but it's worth understanding the trajectory. The ownership evolution chart makes this visible.
+**Compare channel CAC to blended CAC.** Channels with CAC below blended are pulling the average down — invest more there. Channels above blended are dragging performance — either optimise or cut. But be careful: some "expensive" channels may bring higher-LTV customers. The point is not to minimise CAC blindly but to understand what each channel actually delivers.
 
 ---
 
-## 6. J-Curve Explorer
-
-### What It Does
-
-Visualises the classic startup J-curve: the cumulative cash flow trajectory from initial investment, through the cash-burning trough, to breakeven and beyond. It's simple by design — five inputs, one powerful visual.
-
-### How the Problem Is Decomposed
-
-The question is: *"What does this startup's cash journey look like over time?"* — a dynamic question that requires modelling two distinct phases of a business's life.
-
-The tool breaks it into the simplest possible formulation that still captures the essential shape:
-
-```
-"What is the cash trajectory?"
-  │
-  ├─ PHASE 1: Pre-revenue (pure burn)
-  │    ├─ Initial capital      → "How deep is the starting hole?"
-  │    ├─ Monthly burn rate    → "How fast does cash deplete?"
-  │    └─ Months to revenue    → "How long does this phase last?"
-  │
-  └─ PHASE 2: Post-revenue (burn vs. growing income)
-       ├─ Revenue ramp rate    → "How quickly does revenue grow?"
-       └─ Gross margin         → "What fraction of revenue is usable cash?"
-```
-
-This is an intentionally minimal decomposition — five inputs — and that's its strength. The J-curve shape emerges from the interaction of just two dynamics: a constant outflow (burn) and a linearly growing inflow (margin-adjusted revenue). The trough depth, the breakeven timing, and the recovery slope are all *derived* from these five primitives.
-
-Think of it this way: a useful model does not need to capture every detail. By reducing "startup cash flow" to five factors, the tool makes visible the structural relationships — burn duration × burn rate = funding requirement; margin × ramp = recovery speed — that get lost in more complex models. Start simple, understand the shape, then add complexity with purpose.
-
-### Computational Structure
-
-```
-Month 0:        cumulative = −initial_capital
-Months 1 to M:  cumulative −= monthly_burn                    [pre-revenue]
-Months M+1–60:  revenue = ramp_rate × (month−M) × margin%
-                cumulative += revenue − monthly_burn            [post-revenue]
-```
-Revenue grows **linearly** (not exponentially) — a deliberate simplification for clarity.
-
-Key metrics: Peak deficit (= total funding needed), breakeven month, months of runway.
-
-### How to Think About the Inputs
-
-**Initial capital sets the depth of the curve's starting point.** This is what you raise. It must be enough to survive until revenue exceeds burn — if it isn't, the curve never recovers, and you need another funding round.
-
-**Monthly burn rate is the slope of the descent.** Higher burn means faster descent toward the trough, but it also (usually) means you're investing more in growth. The question isn't "how do I minimise burn?" — it's "is this burn rate buying enough progress toward revenue?"
-
-**Months to first revenue is the width of the trough.** This is perhaps the most critical input for capital planning. Every additional month of delay adds one month of pure burn to the deficit. A biotech company (36 months to revenue) needs fundamentally different capital than a consulting firm (3 months). That seemingly simple difference — time to revenue — drives everything else.
-
-**Revenue ramp rate determines recovery speed.** This is how fast monthly revenue increases once it starts. A higher ramp means faster climb out of the trough. But ramp rate is constrained by your business model — SaaS can ramp quickly through subscriptions; hardware ramps slowly through production scaling.
-
-**Gross margin determines how much of each revenue £ covers burn.** At 80% margin (SaaS), most revenue goes toward closing the deficit. At 35% margin (hardware), COGS consumes most of the top line, and recovery is much slower even with the same revenue ramp.
-
-**Use the presets to build intuition, then go custom.** Compare SaaS (shallow, narrow J) with Biotech (deep, wide J) and Hardware (deep, slow recovery). The *shape* differences are more instructive than the specific numbers. Then model your own venture: does its J-curve look like any preset, or is it a hybrid?
-
-**The comparison mode is the hidden gem.** Overlay two curves to see how changing a single variable reshapes the entire trajectory. Try the same business with 6 months vs. 12 months to revenue. The peak deficit roughly doubles, and breakeven moves by much more than 6 months — because you're burning cash the whole time.
-
-**If the curve doesn't recover within 60 months, you need more capital.** The tool simulates 5 years. If your curve is still below zero at month 60, the business model either needs restructuring (lower burn, faster revenue, higher margin) or additional funding rounds. That's not a failure of the model — it's telling you something important.
-
----
-
-## 7. Financial Model
+## 5. Financial Model
 
 ### What It Does
 
@@ -637,180 +489,7 @@ The value isn't in the final number the simulation produces — it's in what you
 
 ---
 
-## 8. LTV Analyzer
-
-### What It Does
-
-Calculates Customer Lifetime Value — the total gross profit a customer generates over their entire relationship with the business — across six revenue model archetypes.
-
-### How the Problem Is Decomposed
-
-The question is: *"How much is a customer worth?"* — a question that can't be answered as a single estimate but breaks apart naturally into three factors.
-
-```
-"How much is a customer worth?"
-  │
-  ├─ REVENUE PER PERIOD: "How much do they pay while they're here?"
-  │    ├─ Base price/ARPU     → what they pay initially
-  │    └─ Expansion/growth    → how spending changes over time
-  │         ├─ Subscription: expansion revenue rate
-  │         ├─ Transactional: basket growth rate
-  │         ├─ Contract: upsell on renewal
-  │         ├─ Marketplace: GMV growth per user
-  │         └─ Usage: consumption growth rate
-  │
-  ├─ DURATION: "How long do they stay?"
-  │    ├─ Churn rate          → probability of leaving each period
-  │    └─ Average lifespan    → 1 ÷ churn rate
-  │         (varies by model: monthly, annual, or at renewal points)
-  │
-  └─ PROFITABILITY: "How much do we keep from each £?"
-       ├─ Gross margin %      → revenue minus direct costs
-       └─ Upfront costs       → onboarding, implementation, acquisition discount
-```
-
-The decomposition `LTV = Revenue per Period × Duration × Margin − Upfront Costs` reveals why LTV is so sensitive to churn: duration is the *multiplicative* term. Doubling the price doubles LTV linearly. Halving churn doubles LTV through the duration term — and if there is revenue expansion, the compounding over a longer lifetime creates a super-linear effect. That seemingly small difference in churn — say 1% versus 2.1% per month — can be the difference between a viable business and one that bleeds money on every cohort.
-
-The six revenue models are not six different tools — they are six different decompositions of "revenue per period," reflecting the different mechanics by which customers generate value. The duration and margin logic is structurally identical across all six. Recognising this shared structure beneath the model-specific details is the analytical payoff.
-
-### Computational Structure
-
-**Core pattern (month-by-month iteration):**
-```
-retention = 1.0
-For each month:
-    retention × = (1 − churn_rate)
-    revenue = base_price × growth_factor^month × retention
-    cumulative += revenue
-
-LTV = cumulative_revenue × gross_margin% − upfront_costs
-```
-
-**Model-specific mechanics:**
-- *Subscription:* Net churn = max(0.1%, churn − expansion_rate). Expansion revenue reduces effective churn.
-- *Transactional:* Retention drops at annual intervals. Basket size grows yearly.
-- *Contract:* Discrete renewal points. ACV increases by upsell% at each renewal.
-- *Marketplace:* GMV per user grows monthly. Take rate determines revenue share.
-- *Usage:* Monthly usage grows with a floor at minimum commitment.
-
-**Unit Economics:**
-```
-CAC = (sales_spend + marketing_spend) / customers_acquired
-LTV:CAC Ratio = LTV / CAC
-Months to Payback = CAC / (monthly_ARPU × gross_margin%)
-```
-
-### How to Think About the Inputs
-
-**Churn is the most powerful lever in the entire tool.** Small changes in monthly churn produce enormous LTV changes. At 5% monthly churn, average lifespan = 20 months. At 3%, it's 33 months — a 65% increase in lifetime from a 2-percentage-point improvement. This is why retention is often called the most important startup metric. If you can't make the unit economics work by adjusting churn, nothing else will save you.
-
-**Expansion revenue can create "negative net churn" — the holy grail.** If existing customers increase their spending (through upsells, usage growth, or price increases) faster than other customers leave, your revenue from existing cohorts *grows* over time even with some churn. Set the expansion rate slider above the churn rate and watch what happens to LTV. This is how the best SaaS companies grow.
-
-**Gross margin scales LTV linearly, but upfront costs reduce it by a fixed amount.** A £10 onboarding cost is trivial for a £500 LTV customer but devastating for a £15 LTV customer. Make sure the ratio is sensible for your model.
-
-**The retention curve tells you whether your product has found fit.** A steep early decline that flattens out (an "L-shape") suggests you lose uncommitted users quickly but retain engaged ones indefinitely. A steady linear decline suggests ongoing dissatisfaction. The *shape* matters as much as the level.
-
-**LTV:CAC ratio benchmarks:**
-- Below 1x: You lose money on every customer. Stop spending on acquisition.
-- 1-2x: Marginal; growth is self-defeating.
-- 2-3x: Acceptable if you're early and improving.
-- 3-5x: Healthy. This is the target for most businesses.
-- Above 5x: Either you're under-investing in growth or your CAC will rise as you scale.
-
-**Months to payback is the cash flow constraint.** Even with a healthy LTV:CAC ratio, if payback takes 24 months, you need to fund 24 months of customer acquisition before seeing returns. Payback under 12 months is where businesses become self-funding.
-
-**Use the sensitivity analysis to identify your leverage point.** The tornado chart shows which parameter moves LTV the most when varied ±20%. If you increase churn by 20% and the model barely moves, churn isn't your critical assumption. But if you increase churn and the whole business becomes unviable, that's the assumption that needs the most evidence and attention.
-
----
-
-## 9. CAC Analyzer
-
-### What It Does
-
-Models customer acquisition cost through funnel mechanics and channel-by-channel attribution across five business archetypes. Shows not just what CAC is today, but how it evolves as you scale — which is where most projections go wrong.
-
-### How the Problem Is Decomposed
-
-The question is: *"What does it cost to acquire a customer?"* — a question that seems simple (spend ÷ customers) but hides critical detail about *where* the cost comes from and *how* it changes.
-
-The tool breaks it into three layers:
-
-```
-"What does it cost to acquire a customer?"
-  │
-  ├─ FUNNEL MECHANICS: "How do prospects become customers?"
-  │    ├─ Top-of-funnel volume → how many people enter?
-  │    └─ Stage conversion rates → what fraction survive each step?
-  │         ├─ SaaS: visitor → signup → activation → paid
-  │         ├─ E-commerce: visitor → product view → cart → checkout
-  │         ├─ Enterprise: lead → MQL → SQL → proposal → close
-  │         ├─ Marketplace: visitor → signup → first transaction → repeat
-  │         └─ Usage: docs visitor → signup → integration → activation
-  │
-  ├─ COST ATTRIBUTION: "Where does the money go?"
-  │    ├─ Channel spend        → budget per acquisition channel
-  │    ├─ Traffic attribution  → what % of top-of-funnel does each drive?
-  │    ├─ Overhead             → fixed marketing infrastructure costs
-  │    └─ Channel CAC          → each channel's cost per customer
-  │
-  └─ SCALING DYNAMICS: "How does CAC change over time?"
-       ├─ Organic traffic growth    → free traffic compounds (reduces CAC)
-       ├─ Paid cost inflation       → ad costs rise (increases CAC)
-       └─ Conversion improvement    → funnel optimisation (reduces CAC)
-```
-
-The first layer — funnel mechanics — is itself a decomposition. Rather than treating "getting a customer" as a single event, it breaks acquisition into sequential stages. This reveals the *bottleneck*: the stage with the lowest conversion rate is where most prospects are lost and where improvement has the highest leverage. You can work backwards — if you need 100 customers and the funnel converts at 2%, you need 5,000 visitors. What does that cost? That leads you to the second layer.
-
-The third layer — scaling dynamics — is what distinguishes a capital plan from a snapshot. CAC is not a fixed number. It changes as organic effects, competition, and optimisation interact over time.
-
-### Computational Structure
-
-**Funnel throughput:**
-```
-Customers = Top_of_Funnel × conversion_rate_1 × conversion_rate_2 × ... × conversion_rate_n
-```
-
-**Blended CAC:**
-```
-CAC = (Total_Channel_Spend + Total_Overhead) / Customers_Acquired
-```
-
-**Channel-level CAC (marketing channels):**
-```
-Channel_Customers = Top_of_Funnel × channel_traffic_share% × overall_conversion_rate
-Channel_CAC = Channel_Spend / Channel_Customers
-```
-
-**Scaling trajectory (per month):**
-```
-Traffic[m] = base × (1 + organic_growth%)^m
-Spend[m] = base_spend × (1 + CPC_inflation%)^m + overhead
-Conversion[m] = base_rates × (1 + conversion_improvement%)^m
-CAC[m] = Spend[m] / Customers[m]
-```
-
-### How to Think About the Inputs
-
-**The funnel is where operational truth lives.** Each conversion rate represents a real-world step where customers decide to continue or drop off. The biggest drop-off (lowest conversion rate) is your bottleneck. Improving a 2% conversion rate to 4% doubles your customer output. Improving a 50% rate to 55% barely moves the needle. Focus on the weakest link.
-
-**Top-of-funnel volume and conversion rates have inverse dynamics.** You can get more customers by increasing traffic (expensive, diminishing returns) or by improving conversion (often cheaper, compounding returns). The tool lets you experiment with both — try it. You'll find that conversion improvement is usually the higher-leverage move.
-
-**Channel CAC varies enormously — and that's the insight.** Organic/SEO might produce £30 CAC while paid social produces £200 CAC. Both contribute customers, but at very different economics. The channel mix donut and efficiency scatter reveal which channels deserve more budget and which to scale back.
-
-**Overhead gets allocated across all customers.** Marketing tools, design, analytics — these fixed costs are divided by total customers acquired. At low volume, overhead dominates CAC. At scale, channel spend dominates. This is why CAC naturally decreases with early growth (you're spreading overhead) before increasing again (paid channel saturation).
-
-**The scaling assumptions are the most strategically important inputs:**
-- *Organic growth rate:* Compounds monthly. Even 5%/month organic growth dramatically reduces CAC over 12-24 months as free traffic replaces paid.
-- *Paid cost inflation:* CPC and CPM tend to rise 2-5%/month as you exhaust cheap inventory and face more competition. Ignoring this makes projections dangerously optimistic.
-- *Conversion improvement:* A/B testing, UX improvements, and better targeting can improve conversion 1-3%/month — but these gains slow over time.
-
-**Project CAC over 12-24 months.** The trajectory chart is essential for capital planning. If CAC rises faster than revenue per customer, your unit economics deteriorate with growth — you're running faster to stand still. If CAC falls (due to organic growth and conversion improvement), growth becomes self-reinforcing.
-
-**Compare channel CAC to blended CAC.** Channels with CAC below blended are pulling the average down — invest more there. Channels above blended are dragging performance — either optimise or cut. But be careful: some "expensive" channels may bring higher-LTV customers. The point is not to minimise CAC blindly but to understand what each channel actually delivers.
-
----
-
-## 10. Cash Management
+## 6. Cash Management
 
 ### What It Does
 
@@ -901,7 +580,365 @@ Operating Cash Flow = Net Profit + Depreciation − ΔAR − ΔInventory + ΔAP
 
 ---
 
-## 11. Venture Loan
+## 7. J-Curve Explorer
+
+### What It Does
+
+Visualises the classic startup J-curve: the cumulative cash flow trajectory from initial investment, through the cash-burning trough, to breakeven and beyond. It's simple by design — five inputs, one powerful visual.
+
+### How the Problem Is Decomposed
+
+The question is: *"What does this startup's cash journey look like over time?"* — a dynamic question that requires modelling two distinct phases of a business's life.
+
+The tool breaks it into the simplest possible formulation that still captures the essential shape:
+
+```
+"What is the cash trajectory?"
+  │
+  ├─ PHASE 1: Pre-revenue (pure burn)
+  │    ├─ Initial capital      → "How deep is the starting hole?"
+  │    ├─ Monthly burn rate    → "How fast does cash deplete?"
+  │    └─ Months to revenue    → "How long does this phase last?"
+  │
+  └─ PHASE 2: Post-revenue (burn vs. growing income)
+       ├─ Revenue ramp rate    → "How quickly does revenue grow?"
+       └─ Gross margin         → "What fraction of revenue is usable cash?"
+```
+
+This is an intentionally minimal decomposition — five inputs — and that's its strength. The J-curve shape emerges from the interaction of just two dynamics: a constant outflow (burn) and a linearly growing inflow (margin-adjusted revenue). The trough depth, the breakeven timing, and the recovery slope are all *derived* from these five primitives.
+
+Think of it this way: a useful model does not need to capture every detail. By reducing "startup cash flow" to five factors, the tool makes visible the structural relationships — burn duration × burn rate = funding requirement; margin × ramp = recovery speed — that get lost in more complex models. Start simple, understand the shape, then add complexity with purpose.
+
+### Computational Structure
+
+```
+Month 0:        cumulative = −initial_capital
+Months 1 to M:  cumulative −= monthly_burn                    [pre-revenue]
+Months M+1–60:  revenue = ramp_rate × (month−M) × margin%
+                cumulative += revenue − monthly_burn            [post-revenue]
+```
+Revenue grows **linearly** (not exponentially) — a deliberate simplification for clarity.
+
+Key metrics: Peak deficit (= total funding needed), breakeven month, months of runway.
+
+### How to Think About the Inputs
+
+**Initial capital sets the depth of the curve's starting point.** This is what you raise. It must be enough to survive until revenue exceeds burn — if it isn't, the curve never recovers, and you need another funding round.
+
+**Monthly burn rate is the slope of the descent.** Higher burn means faster descent toward the trough, but it also (usually) means you're investing more in growth. The question isn't "how do I minimise burn?" — it's "is this burn rate buying enough progress toward revenue?"
+
+**Months to first revenue is the width of the trough.** This is perhaps the most critical input for capital planning. Every additional month of delay adds one month of pure burn to the deficit. A biotech company (36 months to revenue) needs fundamentally different capital than a consulting firm (3 months). That seemingly simple difference — time to revenue — drives everything else.
+
+**Revenue ramp rate determines recovery speed.** This is how fast monthly revenue increases once it starts. A higher ramp means faster climb out of the trough. But ramp rate is constrained by your business model — SaaS can ramp quickly through subscriptions; hardware ramps slowly through production scaling.
+
+**Gross margin determines how much of each revenue £ covers burn.** At 80% margin (SaaS), most revenue goes toward closing the deficit. At 35% margin (hardware), COGS consumes most of the top line, and recovery is much slower even with the same revenue ramp.
+
+**Use the presets to build intuition, then go custom.** Compare SaaS (shallow, narrow J) with Biotech (deep, wide J) and Hardware (deep, slow recovery). The *shape* differences are more instructive than the specific numbers. Then model your own venture: does its J-curve look like any preset, or is it a hybrid?
+
+**The comparison mode is the hidden gem.** Overlay two curves to see how changing a single variable reshapes the entire trajectory. Try the same business with 6 months vs. 12 months to revenue. The peak deficit roughly doubles, and breakeven moves by much more than 6 months — because you're burning cash the whole time.
+
+**If the curve doesn't recover within 60 months, you need more capital.** The tool simulates 5 years. If your curve is still below zero at month 60, the business model either needs restructuring (lower burn, faster revenue, higher margin) or additional funding rounds. That's not a failure of the model — it's telling you something important.
+
+---
+
+## 8. Sensitivity & Monte Carlo
+
+### What It Does
+
+It tests a simple yearly P&L: revenue, gross margin and overheads, down to EBITDA. You can use it without building a full model first. The Monte Carlo tab in the Financial Model goes further, covering cash, survival and investor returns.
+
+### How the Problem Is Decomposed
+
+The question is: *"How much should I trust this projection?"* The tool splits it in two:
+
+- **Sensitivity:** move one assumption at a time and see how far the result shifts. The longest bar is the assumption that matters most.
+- **Monte Carlo:** move all the assumptions at once, at random, thousands of times. The result is a range of outcomes instead of a single number.
+
+### How to Think About the Inputs
+
+**Use sensitivity first.** It tells you which assumption deserves your research time.
+
+**Set the spread from evidence, not habit.** A new venture's growth is far less certain than its rent.
+
+**Plans are usually optimistic.** Setting the downside for revenue growth wider than the upside reflects that, and pulls the average below your plan.
+
+**Read P10 and P90 before the median.** If the venture could not survive the P10 outcome, the plan needs more cash or less risk.
+
+---
+
+## 9. Risk Visualizer
+
+### What It Does
+
+Models startup risk as a series of nine independent milestone gates. The key insight: risks compound multiplicatively, not additively. That distinction matters enormously, and most people get it wrong.
+
+### How the Problem Is Decomposed
+
+The question is: *"How risky is this venture?"* — typically answered with vague language ("it's high-risk") that obscures more than it reveals.
+
+The tool breaks aggregate risk into **independent milestone gates**, each with two measurable dimensions:
+
+```
+"How risky is this venture?"
+  │
+  ├─ DECOMPOSE into sequential milestones
+  │    ├─ Problem-Solution Fit   → "Is the problem real and our solution valid?"
+  │    ├─ Team Assembly          → "Can we build the right team?"
+  │    ├─ Technology Readiness   → "Can we build the product?"
+  │    ├─ Product Development    → "Can we ship it?"
+  │    ├─ Product-Market Fit     → "Do customers want it?"
+  │    ├─ Unit Economics         → "Can we make money per customer?"
+  │    ├─ Scalable Growth        → "Can we grow efficiently?"
+  │    ├─ Capital Structure      → "Can we fund the growth?"
+  │    └─ Cash Flow Positive     → "Can we sustain ourselves?"
+  │
+  ├─ PER MILESTONE: two dimensions
+  │    ├─ Probability of failure → how likely is it that this gate blocks us?
+  │    └─ Time to resolve        → how long until we know?
+  │
+  └─ RECOMBINE multiplicatively
+       Success = (1−r₁) × (1−r₂) × ... × (1−r₉)
+       Required Multiple = 1 / Success
+       Required IRR = f(Required Multiple, Remaining Time)
+```
+
+The decomposition works because each milestone represents a *qualitatively different* type of risk — market risk, technology risk, execution risk, financial risk. Lumping them into a single "risk level" loses the diagnostic power. By separating them, you can see which specific gate poses the greatest threat, how much de-risking each achievement provides, and what return profile investors need to compensate for the remaining uncertainty. The multiplicative recombination reflects the reality that *all* gates must be passed — failure at any one is fatal.
+
+### Computational Structure
+
+```
+Composite Risk = 1 − (1−r₁) × (1−r₂) × ... × (1−r₉)    [unachieved milestones only]
+Success Probability = 1 − Composite Risk
+Required Return Multiple = 1 / Success Probability
+Required IRR = (Required Multiple)^(1/Remaining Years) − 1
+```
+
+**Nine Milestones** (default sequence, 60 months in total to match a five-year plan):
+1. Problem-Solution Fit (40% risk, 4 months)
+2. Team Assembly (35% risk, 4 months)
+3. Technology Readiness (30% risk, 9 months)
+4. Product Development (25% risk, 6 months)
+5. Product-Market Fit (22% risk, 9 months)
+6. Unit Economics Validation (18% risk, 7 months)
+7. Scalable Growth (15% risk, 7 months)
+8. Favourable Capital Structure (15% risk, 4 months)
+9. Cash Flow Positive (12% risk, 10 months)
+
+### How to Think About the Inputs
+
+**Multiplicative risk is unintuitive — and that's the point.** If you have five milestones each with "only" 20% failure probability, your overall success probability is not 80% — it's 0.8⁵ = 33%. That tells you something important about why most startups fail even when each individual risk seems manageable.
+
+**The risk slider for each milestone is a subjective judgment, and that's fine.** The tool isn't claiming precision. It's forcing you to have an explicit conversation about *where* the risk lies. A team that sets Problem-Solution Fit at 10% risk should be able to explain what evidence supports that confidence. If they can't, the number is wishful thinking.
+
+**Toggle milestones to "achieved" to see their de-risking impact.** This is the most instructive exercise. Watch how each achievement drops the composite risk and required return multiple. Early milestones (Problem-Solution Fit, Team) often have the highest individual risk — achieving them has outsized impact on the overall picture.
+
+**The Required Multiple tells you what investors need.** If the composite risk implies a 10% success probability, investors need a 10x return to break even *in expectation*. This is why early-stage investors demand such high potential returns — it's not greed, it's arithmetic. The maths requires it.
+
+**Required IRR connects risk to time.** A 10x return over 3 years requires a 115% IRR. The same 10x over 7 years requires "only" 39% IRR. This is why investors care about both the magnitude of risk *and* how long it takes to resolve. The months input for each milestone directly affects this calculation.
+
+**Experiment with risk ordering.** What happens if you swap the highest-risk milestone to later in the sequence? The composite risk doesn't change (multiplication is commutative), but the *progression chart* changes — and that matters for fundraising. Investors want to see the biggest risks addressed earliest.
+
+---
+
+## 10. VC Valuation
+
+### What It Does
+
+Triangulates a startup valuation using three approaches: DCF (discounted cash flow), comparable company multiples, and quality adjustments. The distinctive feature is a risk-adjusted discount rate that embeds survival probability — the risk that there may be no company at all, which is quite different from the risk that revenues might be volatile.
+
+### How the Problem Is Decomposed
+
+The question is: *"What is this company worth?"* — one of the hardest questions in finance, and especially hard for startups that may have no revenue, no profit, and a high probability of ceasing to exist.
+
+The tool breaks it into three independent estimation approaches, then blends them:
+
+```
+"What is this company worth?"
+  │
+  ├─ APPROACH 1: Discounted Cash Flow
+  │    ├─ Revenue trajectory    → "What will revenue be in Years 1-5?"
+  │    │    └─ Current ARR × growth rates (year by year)
+  │    ├─ Profitability         → "How much cash does each £ of revenue generate?"
+  │    │    └─ Gross margin − operating expenses
+  │    ├─ Terminal value         → "What is it worth at Year 5?"
+  │    │    └─ Year 5 Revenue × exit multiple
+  │    └─ Discount rate          → "What rate reflects the risk?"
+  │         ├─ Base rate         → time value of money
+  │         └─ Survival risk     → probability of extinction
+  │              ├─ Survival rate  → % chance of reaching maturity
+  │              └─ Time horizon   → years until "established"
+  │
+  ├─ APPROACH 2: Comparable Companies
+  │    ├─ Peer multiples        → "What do similar companies trade at?"
+  │    │    └─ Valuation ÷ Revenue for each comparable
+  │    └─ Apply median to current revenue
+  │
+  ├─ APPROACH 3: Quality Adjustment
+  │    └─ "Is this company better or worse than the comparables?"
+  │         ├─ Team quality       (weighted 20%)
+  │         ├─ Product quality    (weighted 20%)
+  │         ├─ Market quality     (weighted 15%)
+  │         ├─ Traction           (weighted 15%)
+  │         └─ Defensibility      (weighted 10%)
+  │
+  └─ BLEND: average across approaches → valuation range
+```
+
+The key decomposition insight is the **separation of operating performance from existential risk**. Traditional DCF uses a single discount rate to capture both the time value of money and company-specific risk. This tool separates them: the base rate handles time value, and the survival probability handles the risk that the company simply ceases to exist. That's more honest for startups, where the dominant risk isn't volatility around a forecast — it's that there may be no company at all.
+
+The triangulation across three methods is itself a decomposition principle: no single method is reliable for startups, but consistent signals across methods increase confidence.
+
+### Computational Structure
+
+**Risk-Adjusted Discount Rate** (the core innovation)
+```
+Annual failure rate = 1 − survival_rate^(1/years_to_established)
+Adjusted rate = (base_rate + failure_rate) / (1 − failure_rate)
+```
+Example: 35% survival over 4 years → 23% annual failure → 12% base rate becomes ~46% effective rate.
+
+The base rate is for the established company (the going concern), so it is the same at every round. Only survival risk changes, and that moves the risk-adjusted rate.
+
+**DCF**
+```
+Revenue[t] = Revenue[t-1] × (1 + growth_rate[t])
+Cash Flow[t] = Revenue[t] × gross_margin − Revenue[t] × opex%
+Terminal Value = Year 5 Revenue × terminal_multiple
+DCF = Σ(CF[t] / (1 + rate)^t) + Terminal Value / (1 + rate)⁵
+```
+Calculated twice: once with the base rate throughout, and once with risk. The risk-adjusted rate applies for the years to established, and the base rate after that. If becoming established takes longer than five years, the remaining risk is taken off the terminal value.
+
+**Rates & Multiples tab** (where the terminal multiple and the risk-adjusted rate come from)
+```
+Multiple of Year 5 EBIT, including Year 5  = (1 + r) / (r − g)
+Multiple of Year 5 EBIT, Years 6 onwards   = (1 + g) / (r − g)     (exactly 1.0x lower)
+Multiple of revenue, Years 6 onwards       = the line above × EBIT margin
+```
+The DCF counts Year 5 cash separately and uses a multiple of revenue, so compare your terminal multiple with the last line. Example: at a 12% rate, 3% growth and a 20% margin, 12.4x EBIT including Year 5 is 11.4x for later years, or 2.3x revenue.
+
+**Comparable Analysis**
+```
+Median multiple = median of (valuation / revenue) across comparable companies
+Comparable Value = current_revenue × median_multiple × quality_multiplier
+```
+
+**Quality Multiplier** (five factors, weighted)
+```
+Per factor: multiplier = 1 + ((score − 3) / 2) × weight
+Total = product of all five factors
+```
+Scores of 1–5 map to 0.7x–1.3x per factor (centred on neutral at 3).
+
+**Valuation Range:** Low/Mid/High blended from both approaches.
+
+**Seed Round tab** (for ventures with little or no revenue yet)
+
+The company view grows today's revenue, so it cannot value a venture that has none. The Seed Round tab works back from the Year 5 ambition instead, and values the investor's stake rather than the whole company:
+```
+Exit value = Exit-year revenue × exit multiple
+Investor share needed = Amount × (1 + market rate)^years
+                        ÷ (probability × exit value × (1 − later dilution))
+Post-money = Amount ÷ share        Pre-money = Post-money − Amount
+```
+Venture risk enters once, as the probability of getting there. The rate covers only time and illiquidity, so do not raise it for risk as well.
+
+### How to Think About the Inputs
+
+**The table of typical values is your starting point, not your answer.** For Series A it suggests a survival rate of 35% and 4 years to established. These are illustrative figures. The base discount rate does not change by round, because it belongs to the established company. If you believe a specific company is lower-risk than a typical Series A, adjust the survival rate upward — but be prepared to explain why.
+
+**Survival rate is the single most powerful lever.** Moving survival from 35% to 50% dramatically reduces the risk-adjusted discount rate, which in turn dramatically increases the DCF valuation. That tells you something important: de-risking (see the Risk Visualizer) is the most value-creative activity a startup can undertake. It's not just about reducing risk — it directly increases what the company is worth.
+
+**Growth rates should tell a story, not just go up.** The five individual growth rate inputs (Y1–Y5) let you model a trajectory. A typical pattern: high initial growth (100%+) that decelerates over time (to 30-50% by Year 5). Flat or accelerating growth over 5 years is rare. If your model shows that, ask yourself: is there a reason, or is this wishful thinking?
+
+**Gross margin and OpEx% together determine your cash flow.** If gross margin is 70% and OpEx is 80% of revenue, your cash flow is *negative* — you're spending more on operations than you earn after COGS. This is normal for early-stage companies (they're investing in growth), but your growth rates need to be high enough that revenue eventually outpaces OpEx. If the crossover never happens in your projection, the business model has a structural problem.
+
+**Terminal multiple deserves careful thought.** This single number often dominates the DCF. A 15x revenue multiple on Year 5 revenue assumes the market will value the company richly at maturity. Public SaaS companies trade at 5-15x revenue; most other sectors are lower. If your terminal multiple accounts for more than 70% of total DCF value, your valuation is essentially a bet on the exit, not on the cash flows. That's not necessarily wrong, but you should know it's happening. The Rates & Multiples tab shows the growth and profit margin your multiple depends on.
+
+**Quality scores are subjective — use them for relative comparison.** Score a company 3/5 on everything first (neutral baseline). Then ask: "Is this team *above average* or *below average* for companies at this stage?" Only move scores you can justify. The compounding effect matters: five scores of 4 (slightly above average) compound to a 1.16x multiplier — a meaningful 16% premium.
+
+**Compare DCF and comparable valuations.** If the DCF is much higher than the comparable, your revenue projections may be too aggressive. If comparables are much higher, the market may be overvalued — or your projections are too conservative. The *gap* between the two methods is where the most useful conversation happens.
+
+---
+
+## 11. Cap Table
+
+### What It Does
+
+Models equity ownership across multiple funding rounds, including option pools, anti-dilution protections, and liquidation preferences. Shows who owns what at each stage and — crucially — who gets what at exit, which is not the same thing.
+
+### How the Problem Is Decomposed
+
+The question is: *"Who owns what, and what does everyone get at exit?"* — a question that seems like simple arithmetic but becomes complex once you account for the legal and economic structures layered onto equity.
+
+The tool breaks it into two distinct sub-problems: **ownership tracking** and **proceeds distribution**:
+
+```
+"Who owns what, and who gets what?"
+  │
+  ├─ OWNERSHIP (computed per round, cumulative)
+  │    ├─ Share price          → "What is one share worth?"
+  │    │    └─ Pre-money valuation ÷ total pre-money shares
+  │    ├─ New shares issued    → "How many shares does the investor get?"
+  │    │    └─ Investment amount ÷ share price
+  │    ├─ Option pool          → "How many shares are reserved for employees?"
+  │    │    └─ Pool% × existing shares, with timing (pre/post money)
+  │    ├─ Anti-dilution        → "Are previous investors compensated for down rounds?"
+  │    │    └─ Share repricing via full ratchet or weighted average
+  │    └─ Ownership%           → shares held ÷ total shares (fully diluted)
+  │
+  └─ PROCEEDS (computed at exit)
+       ├─ Liquidation preferences → "Who gets paid first?"
+       │    └─ Each preferred investor: min(invested × multiple, remaining)
+       ├─ Participation rights    → "Do preferred investors also share the upside?"
+       │    └─ Pro-rata share of remainder, up to a cap
+       └─ Common distribution     → "What's left for founders and employees?"
+            └─ Residual ÷ common shares
+```
+
+Here's the thing: **ownership percentage and economic outcome are not the same thing**. A founder might hold 25% of shares but receive nothing at a low exit because of liquidation preferences. At a very high exit, preferences become irrelevant and ownership percentages govern. The tool separates the ownership calculation (mechanical, based on share counts) from the proceeds calculation (contractual, based on preference terms) precisely because these two systems can produce very different answers for the same person.
+
+### Computational Structure
+
+**Per Round:**
+```
+Share Price = Pre-Money Valuation / Pre-Money Total Shares
+New Investor Shares = Investment Amount / Share Price
+Post-Money = Pre-Money + Investment
+Ownership% = Shares / Total Shares
+```
+
+**Option Pool (pre-money timing):**
+```
+Pool Shares = Pool% × Existing Shares / (1 − Pool%)
+```
+Pre-money pools dilute founders *before* the new investor's price is set — a significant difference from post-money pools.
+
+**Anti-Dilution (on down rounds):**
+- Full Ratchet: Adjusted Shares = Invested / New Lower Price
+- Weighted Average: New Price = (Old Price × Old Shares + New Investment) / (Old Shares + New Shares)
+
+**Liquidation Waterfall (at exit):**
+1. Preferred shareholders paid first (newest to oldest): Invested × Preference Multiple
+2. Participating preferred: also get pro-rata share of remainder, up to a cap
+3. Common shareholders: split whatever remains
+
+### How to Think About the Inputs
+
+**Pre-money valuation is the negotiation.** Every other number flows from it. A higher pre-money means the founder gives up less ownership for the same investment. But a valuation that's too high creates a "down round" risk in the next raise — and that triggers anti-dilution clauses, which can be painful.
+
+**Option pool timing is not a detail — it's economics.** A 15% option pool created *pre-money* effectively reduces the founder's valuation, because the pool dilutes existing shareholders before the new share price is calculated. The same pool created *post-money* dilutes everyone equally, including the new investor. In practice, investors almost always insist on pre-money pools. Try switching between the two to see the ownership impact — the difference is larger than most founders expect.
+
+**Liquidation preferences protect downside, not upside.** A 1x non-participating preference means the investor gets their money back before anyone else — but then converts to common shares for the upside. A 1x *participating* preference means they get their money back *and* share in the upside. This distinction only matters when exit valuations are modest — which, statistically, is most of the time.
+
+**Run the exit waterfall at multiple valuations.** This is where the tool becomes really instructive. Compare exit distributions at a low exit (e.g., 1x the total invested), a modest exit (3-5x), and a large exit (10x+). At low exits, liquidation preferences dominate — founders may get nothing. At high exits, preferences become irrelevant and ownership percentages govern. The crossover point is where the real economics become visible.
+
+**Anti-dilution provisions are insurance that founders pay for.** Full ratchet is severe: if the next round is at a lower price, the protected investor's shares are repriced as if they'd invested at the lower price, issuing them additional shares. Weighted average is gentler. Toggle between the two during a down round scenario to see the dilution impact on founders.
+
+**Watch cumulative dilution across rounds.** After Seed, Series A, Series B with option pools at each stage, founders often hold 15-25% of the company. That's normal — but it's worth understanding the trajectory. The ownership evolution chart makes this visible.
+
+---
+
+## 12. Venture Loan
 
 ### What It Does
 
@@ -975,32 +1012,7 @@ The crossover price is where Discount Price = Cap Price — below this price, th
 
 **Click rows in the table to see the cap table at any price.** The ownership breakdown shows founders, Series A investors, and the note holder at each price point. At low prices (where the note converts to many shares), the note holder owns more; at high prices, they own less. The Series A investors' percentage also shifts because all three groups are sharing a changing total.
 
-**Use this tool alongside Cap Table (Tool 5).** The venture loan converts *into* the cap table. Understanding the conversion mechanics here helps you model the post-conversion ownership structure there.
-
----
-
-## 12. Sensitivity & Monte Carlo
-
-### What It Does
-
-It tests a simple yearly P&L: revenue, gross margin and overheads, down to EBITDA. You can use it without building a full model first. The Monte Carlo tab in the Financial Model goes further, covering cash, survival and investor returns.
-
-### How the Problem Is Decomposed
-
-The question is: *"How much should I trust this projection?"* The tool splits it in two:
-
-- **Sensitivity:** move one assumption at a time and see how far the result shifts. The longest bar is the assumption that matters most.
-- **Monte Carlo:** move all the assumptions at once, at random, thousands of times. The result is a range of outcomes instead of a single number.
-
-### How to Think About the Inputs
-
-**Use sensitivity first.** It tells you which assumption deserves your research time.
-
-**Set the spread from evidence, not habit.** A new venture's growth is far less certain than its rent.
-
-**Plans are usually optimistic.** Setting the downside for revenue growth wider than the upside reflects that, and pulls the average below your plan.
-
-**Read P10 and P90 before the median.** If the venture could not survive the P10 outcome, the plan needs more cash or less risk.
+**Use this tool alongside Cap Table.** The venture loan converts *into* the cap table. Understanding the conversion mechanics here helps you model the post-conversion ownership structure there.
 
 ---
 
@@ -1010,21 +1022,21 @@ These tools are not meant to be used in isolation. They form an analytical chain
 
 1. **Business Modelling** defines *what* the business does — its revenue mechanisms and cost structure
 2. **Market Projection** sizes the *opportunity* — how large the addressable market is
-3. **Risk Visualizer** maps the *milestones* that must be achieved and the probability of success
-4. **VC Valuation** translates risk and projections into a *valuation* for fundraising
-5. **Cap Table** models the *ownership* implications of each funding round
-6. **J-Curve Explorer** shows the *shape* of the startup's cash journey
-7. **Financial Model** builds the full *financial projection* — P&L, cash flow, and balance sheet
-8. **LTV Analyzer** quantifies the *value* of each customer over time
-9. **CAC Analyzer** quantifies the *cost* of acquiring each customer
-10. **Cash Management** reveals the operational *gap* between profit and cash
-11. **Venture Loan** shows how convertible note terms translate into *ownership* at conversion
-12. **Sensitivity & Monte Carlo** tests how far the projections could move, and which assumption moves them most
+3. **LTV Analyzer** quantifies the *value* of each customer over time
+4. **CAC Analyzer** quantifies the *cost* of acquiring each customer
+5. **Financial Model** builds the full *financial projection* — P&L, cash flow, and balance sheet
+6. **Cash Management** reveals the operational *gap* between profit and cash
+7. **J-Curve Explorer** shows the *shape* of the startup's cash journey
+8. **Sensitivity & Monte Carlo** tests how far the projections could move, and which assumption moves them most
+9. **Risk Visualizer** maps the *milestones* that must be achieved and the probability of success
+10. **VC Valuation** translates risk and projections into a *valuation* for fundraising
+11. **Cap Table** models the *ownership* implications of each funding round
+12. **Venture Loan** shows how convertible note terms translate into *ownership* at conversion
 
 The outputs of one tool often inform the inputs of another. For example:
 - The Revenue Streams from Business Modelling become the revenue model type in LTV Analyzer
 - The Required Multiple from Risk Visualizer connects directly to the terminal multiple in VC Valuation
-- The LTV and CAC from Tools 8 and 9 feed into the unit economics validation milestone in Risk Visualizer
+- The LTV and CAC from the LTV and CAC Analyzers feed into the unit economics validation milestone in Risk Visualizer
 - The CCC from Financial Model explains the cash dynamics you see in Cash Management
 - The cap table's ownership percentages determine who benefits from the exit modelled in J-Curve Explorer
 - The Venture Loan conversion mechanics feed directly into the Cap Table — understanding how notes convert helps model post-conversion ownership
