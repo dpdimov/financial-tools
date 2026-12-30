@@ -232,16 +232,16 @@ Required Return Multiple = 1 / Success Probability
 Required IRR = (Required Multiple)^(1/Remaining Years) − 1
 ```
 
-**Nine Milestones** (default sequence):
-1. Problem-Solution Fit (40% risk, 6 months)
-2. Team Assembly (35% risk, 6 months)
-3. Technology Readiness (30% risk, 12 months)
-4. Product Development (25% risk, 9 months)
-5. Product-Market Fit (22% risk, 12 months)
-6. Unit Economics Validation (18% risk, 9 months)
-7. Scalable Growth (15% risk, 9 months)
-8. Favourable Capital Structure (15% risk, 6 months)
-9. Cash Flow Positive (12% risk, 12 months)
+**Nine Milestones** (default sequence, 60 months in total to match a five-year plan):
+1. Problem-Solution Fit (40% risk, 4 months)
+2. Team Assembly (35% risk, 4 months)
+3. Technology Readiness (30% risk, 9 months)
+4. Product Development (25% risk, 6 months)
+5. Product-Market Fit (22% risk, 9 months)
+6. Unit Economics Validation (18% risk, 7 months)
+7. Scalable Growth (15% risk, 7 months)
+8. Favourable Capital Structure (15% risk, 4 months)
+9. Cash Flow Positive (12% risk, 10 months)
 
 ### How to Think About the Inputs
 
@@ -339,6 +339,17 @@ Total = product of all five factors
 Scores of 1–5 map to 0.7x–1.3x per factor (centred on neutral at 3).
 
 **Valuation Range:** Low/Mid/High blended from both approaches.
+
+**Seed Round tab** (for ventures with little or no revenue yet)
+
+The company view grows today's revenue, so it cannot value a venture that has none. The Seed Round tab works back from the Year 5 ambition instead, and values the investor's stake rather than the whole company:
+```
+Exit value = Exit-year revenue × exit multiple
+Investor share needed = Amount × (1 + market rate)^years
+                        ÷ (probability × exit value × (1 − later dilution))
+Post-money = Amount ÷ share        Pre-money = Post-money − Amount
+```
+Venture risk enters once, as the probability of getting there. The rate covers only time and illiquidity, so do not raise it for risk as well.
 
 ### How to Think About the Inputs
 

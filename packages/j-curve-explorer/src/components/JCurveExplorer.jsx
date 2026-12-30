@@ -73,7 +73,7 @@ const JCurveExplorer = () => {
 
   const handleParamChange = (param, value) => {
     setSelectedPreset('custom');
-    setParams(prev => ({ ...prev, ...presets.custom, [param]: value }));
+    setParams(prev => ({ ...prev, [param]: value }));
   };
 
   // Calculate J-curve data points
