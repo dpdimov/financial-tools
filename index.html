@@ -83,9 +83,16 @@
             color: #ffffff;
         }
 
+        .group-title {
+            font-family: 'Crimson Pro', serif;
+            font-size: 1.75rem;
+            font-weight: 600;
+            margin: 40px 0 16px;
+        }
+
         .tools-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
             gap: 24px;
         }
 
@@ -124,7 +131,7 @@
         .tool-card.engine { --card-accent: var(--accent-3); }
         .tool-card.risk { --card-accent: var(--accent-4); }
         .tool-card.cap { --card-accent: var(--accent-5); }
-        .tool-card.glossary { --card-accent: #10b981; }
+        .tool-card.sensitivity { --card-accent: #10b981; }
         .tool-card.jcurve { --card-accent: #63b3ed; }
         .tool-card.market { --card-accent: #f472b6; }
         .tool-card.valuation { --card-accent: #fbbf24; }
@@ -201,113 +208,108 @@
     <nav class="site-nav">
         <div class="nav-container">
             <a href="./" class="nav-brand">Financial Tools</a>
-            <ul class="nav-links">
-                <li><a href="./" class="active">Home</a></li>
-                <li><a href="./business-modelling/">Business Model</a></li>
-                <li><a href="./cash-management/">Cash Flow</a></li>
-                <li><a href="./financial-model/">Financial Model</a></li>
-                <li><a href="./risk-visualizer/">Risk Visualizer</a></li>
-                <li><a href="./cap-table/">Cap Table</a></li>
-                <li><a href="./j-curve-explorer/">J-Curve</a></li>
-                <li><a href="./market-projection/">Market Sizing</a></li>
-                <li><a href="./vc-valuation/">VC Valuation</a></li>
-                <li><a href="./venture-loan/">Venture Loan</a></li>
-                <li><a href="./ltv-analyzer/">LTV Analyzer</a></li>
-                <li><a href="./cac-analyzer/">CAC Analyzer</a></li>
-                <li><a href="./glossary/">Glossary</a></li>
-            </ul>
+            <ul class="nav-links"></ul>
         </div>
     </nav>
+    <script src="./nav.js"></script>
     <div class="container">
         <header>
             <h1>Financial Tools</h1>
             <p class="subtitle">Interactive tools for business modeling, cash flow analysis, and financial planning</p>
             <a href="./guide/" class="guide-link">Read the Guide — how each tool works, what the inputs mean, and how to think about them</a>
+            <a href="./glossary/" class="guide-link">Glossary</a>
         </header>
 
+        <h2 class="group-title">Business</h2>
         <div class="tools-grid">
             <a href="./business-modelling/" class="tool-card model">
                 <div class="tool-icon">📊</div>
-                <h2 class="tool-title">Business Model Design</h2>
+                <h3 class="tool-title">Business Model Design</h3>
                 <p class="tool-description">Map your business structure to a financial model. Define customer types, revenue streams, channels, and operational activities.</p>
                 <span class="tool-tag">Strategy</span>
             </a>
 
-            <a href="./cash-management/" class="tool-card cash">
-                <div class="tool-icon">💰</div>
-                <h2 class="tool-title">Cashflow Simulator</h2>
-                <p class="tool-description">Understand the gap between profit and cash. Explore seven levers that impact your operating cash flow.</p>
-                <span class="tool-tag">Cash Flow</span>
-            </a>
-
-            <a href="./financial-model/" class="tool-card engine">
-                <div class="tool-icon">⚙️</div>
-                <h2 class="tool-title">Financial Model</h2>
-                <p class="tool-description">Interactive 5-year financial simulator. Build models from templates, explore scenarios, and run Monte Carlo simulations.</p>
-                <span class="tool-tag">Projections</span>
-            </a>
-
-            <a href="./risk-visualizer/" class="tool-card risk">
-                <div class="tool-icon">📈</div>
-                <h2 class="tool-title">Risk Visualizer</h2>
-                <p class="tool-description">Visualize startup risks and uncertainties across different stages of business development.</p>
-                <span class="tool-tag">Risk Analysis</span>
-            </a>
-
-            <a href="./cap-table/" class="tool-card cap">
-                <div class="tool-icon">📋</div>
-                <h2 class="tool-title">Cap Table Analyzer</h2>
-                <p class="tool-description">Model funding rounds, ownership dilution, liquidation preferences, and exit scenarios.</p>
-                <span class="tool-tag">Equity</span>
-            </a>
-
-            <a href="./j-curve-explorer/" class="tool-card jcurve">
-                <div class="tool-icon">📉</div>
-                <h2 class="tool-title">J-Curve Explorer</h2>
-                <p class="tool-description">Visualise how business model choices shape funding requirements. Explore the depth and width of the J-curve across different venture types.</p>
-                <span class="tool-tag">Funding</span>
-            </a>
-
             <a href="./market-projection/" class="tool-card market">
                 <div class="tool-icon">🎯</div>
-                <h2 class="tool-title">Market Projection</h2>
+                <h3 class="tool-title">Market Projection</h3>
                 <p class="tool-description">Build defensible market projections using TAM, SAM, SOM methodology. Explore market sizing approaches for different business contexts.</p>
                 <span class="tool-tag">Market Sizing</span>
             </a>
 
-            <a href="./vc-valuation/" class="tool-card valuation">
-                <div class="tool-icon">💎</div>
-                <h2 class="tool-title">VC Valuation</h2>
-                <p class="tool-description">Combine DCF fundamentals with venture-specific risk adjustment and comparable benchmarking. Risk-adjusted discount rates reflect probability of total loss.</p>
-                <span class="tool-tag">Valuation</span>
-            </a>
-
-            <a href="./venture-loan/" class="tool-card loan">
-                <div class="tool-icon">📝</div>
-                <h2 class="tool-title">Venture Loan</h2>
-                <p class="tool-description">Model convertible loan mechanics. See how discount rates and valuation caps interact across different Series A pricing scenarios.</p>
-                <span class="tool-tag">Convertibles</span>
-            </a>
-
             <a href="./ltv-analyzer/" class="tool-card ltv">
                 <div class="tool-icon">♾️</div>
-                <h2 class="tool-title">LTV Analyzer</h2>
+                <h3 class="tool-title">LTV Analyzer</h3>
                 <p class="tool-description">Model customer lifetime value across revenue types. Analyse unit economics, retention curves, and LTV:CAC ratios.</p>
                 <span class="tool-tag">Unit Economics</span>
             </a>
 
             <a href="./cac-analyzer/" class="tool-card cac">
                 <div class="tool-icon">🎯</div>
-                <h2 class="tool-title">CAC Analyzer</h2>
+                <h3 class="tool-title">CAC Analyzer</h3>
                 <p class="tool-description">Model acquisition funnels and channel efficiency. Project scaling economics and analyse CAC sensitivity.</p>
                 <span class="tool-tag">Acquisition</span>
             </a>
+        </div>
 
-            <a href="./glossary/" class="tool-card glossary">
-                <div class="tool-icon">📖</div>
-                <h2 class="tool-title">Finance Glossary</h2>
-                <p class="tool-description">Key terms and concepts for entrepreneurial finance, investment terms, and intellectual property.</p>
-                <span class="tool-tag">Reference</span>
+        <h2 class="group-title">Projections</h2>
+        <div class="tools-grid">
+            <a href="./financial-model/" class="tool-card engine">
+                <div class="tool-icon">⚙️</div>
+                <h3 class="tool-title">Financial Model</h3>
+                <p class="tool-description">Interactive 5-year financial simulator. Build models from templates, explore scenarios, and run Monte Carlo simulations.</p>
+                <span class="tool-tag">Projections</span>
+            </a>
+
+            <a href="./cash-management/" class="tool-card cash">
+                <div class="tool-icon">💰</div>
+                <h3 class="tool-title">Cashflow Simulator</h3>
+                <p class="tool-description">Understand the gap between profit and cash. Explore seven levers that impact your operating cash flow.</p>
+                <span class="tool-tag">Cash Flow</span>
+            </a>
+
+            <a href="./j-curve-explorer/" class="tool-card jcurve">
+                <div class="tool-icon">📉</div>
+                <h3 class="tool-title">J-Curve Explorer</h3>
+                <p class="tool-description">Visualise how business model choices shape funding requirements. Explore the depth and width of the J-curve across different venture types.</p>
+                <span class="tool-tag">Funding</span>
+            </a>
+
+            <a href="./sensitivity/" class="tool-card sensitivity">
+                <div class="tool-icon">🎲</div>
+                <h3 class="tool-title">Sensitivity &amp; Monte Carlo</h3>
+                <p class="tool-description">Test a simple P&amp;L without building a full model. See which assumption matters most and how wide the range of outcomes is.</p>
+                <span class="tool-tag">Uncertainty</span>
+            </a>
+        </div>
+
+        <h2 class="group-title">Investment</h2>
+        <div class="tools-grid">
+            <a href="./risk-visualizer/" class="tool-card risk">
+                <div class="tool-icon">📈</div>
+                <h3 class="tool-title">Risk Visualizer</h3>
+                <p class="tool-description">Visualize startup risks and uncertainties across different stages of business development.</p>
+                <span class="tool-tag">Risk Analysis</span>
+            </a>
+
+            <a href="./vc-valuation/" class="tool-card valuation">
+                <div class="tool-icon">💎</div>
+                <h3 class="tool-title">VC Valuation</h3>
+                <p class="tool-description">Combine DCF fundamentals with venture-specific risk adjustment and comparable benchmarking. Risk-adjusted discount rates reflect probability of total loss.</p>
+                <span class="tool-tag">Valuation</span>
+            </a>
+
+            <a href="./cap-table/" class="tool-card cap">
+                <div class="tool-icon">📋</div>
+                <h3 class="tool-title">Cap Table Analyzer</h3>
+                <p class="tool-description">Model funding rounds, ownership dilution, liquidation preferences, and exit scenarios.</p>
+                <span class="tool-tag">Equity</span>
+            </a>
+
+            <a href="./venture-loan/" class="tool-card loan">
+                <div class="tool-icon">📝</div>
+                <h3 class="tool-title">Venture Loan</h3>
+                <p class="tool-description">Model convertible loan mechanics. See how discount rates and valuation caps interact across different Series A pricing scenarios.</p>
+                <span class="tool-tag">Convertibles</span>
             </a>
         </div>
 

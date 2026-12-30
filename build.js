@@ -24,7 +24,7 @@ try {
 
 // Copy static pages to root
 console.log('Copying static pages...\n');
-const staticDirs = ['business-modelling', 'cash-management', 'glossary'];
+const staticDirs = ['business-modelling', 'cash-management', 'glossary', 'sensitivity'];
 
 staticDirs.forEach(dir => {
   const src = path.join(ROOT, 'static', dir);

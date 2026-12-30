@@ -5,9 +5,10 @@ Interactive web-based tools for entrepreneurial finance analysis. Deployed on Ve
 ## Project Structure
 
 - `packages/*/` — Vite + React source code (9 tools)
-- `static/*/` — Static HTML tools (3 tools: business-modelling, cash-management, glossary)
+- `static/*/` — Static HTML tools (4 tools: business-modelling, cash-management, glossary, sensitivity)
 - `{tool-name}/` (root level) — **Built output** served by Vercel (do NOT edit directly)
 - `shared.css` — Shared CSS variables and navigation styles
+- `nav.js` — The menu, shared by every page
 - `index.html` — Home page / navigation hub
 - `build.js` — Build orchestration script
 
@@ -97,11 +98,10 @@ The v1 scaffold is complete and builds. Panels implemented:
 
 ## Navigation
 
-Every tool page has a `<nav class="site-nav">` linking to all tools. When adding or removing a tool, update navigation in **all 14 files**:
-- `index.html` (home page — add a tool card)
-- `guide/index.html`
-- 9 Vite tools: `packages/*/index.html`
-- 3 static tools: `static/*/index.html`
+Every tool page has a `<nav class="site-nav">` with an empty `<ul class="nav-links">`, followed by `<script src="../nav.js"></script>`. `nav.js` fills in the grouped menu and marks the current page. When adding or removing a tool, update:
+- `nav.js` (the menu)
+- `index.html` (the home page card, in the same group)
+- `build.js` (static tools only)
 
 ## Gotchas
 

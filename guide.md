@@ -32,6 +32,7 @@ The tools are presented in a logical learning sequence:
 | 9 | [CAC Analyzer](#9-cac-analyzer) | What does it cost to acquire a customer? |
 | 10 | [Cash Management](#10-cash-management) | Why can a profitable business run out of cash? |
 | 11 | [Venture Loan](#11-venture-loan) | How do convertible note terms translate into ownership? |
+| 12 | [Sensitivity & Monte Carlo](#12-sensitivity-monte-carlo) | Which assumption matters most, and how wide is the range of outcomes? |
 
 ---
 
@@ -325,7 +326,15 @@ Cash Flow[t] = Revenue[t] × gross_margin − Revenue[t] × opex%
 Terminal Value = Year 5 Revenue × terminal_multiple
 DCF = Σ(CF[t] / (1 + rate)^t) + Terminal Value / (1 + rate)⁵
 ```
-Calculated twice: once with the base rate, once with the risk-adjusted rate.
+Calculated twice: once with the base rate throughout, and once with risk. The risk-adjusted rate applies for the years to established, and the base rate after that. If becoming established takes longer than five years, the remaining risk is taken off the terminal value.
+
+**Rates & Multiples tab** (where the terminal multiple and the risk-adjusted rate come from)
+```
+Multiple of Year 5 EBIT, including Year 5  = (1 + r) / (r − g)
+Multiple of Year 5 EBIT, Years 6 onwards   = (1 + g) / (r − g)     (exactly 1.0x lower)
+Multiple of revenue, Years 6 onwards       = the line above × EBIT margin
+```
+The DCF counts Year 5 cash separately and uses a multiple of revenue, so compare your terminal multiple with the last line. Example: at a 12% rate, 3% growth and a 20% margin, 12.4x EBIT including Year 5 is 11.4x for later years, or 2.3x revenue.
 
 **Comparable Analysis**
 ```
@@ -363,7 +372,7 @@ Venture risk enters once, as the probability of getting there. The rate covers o
 
 **Gross margin and OpEx% together determine your cash flow.** If gross margin is 70% and OpEx is 80% of revenue, your cash flow is *negative* — you're spending more on operations than you earn after COGS. This is normal for early-stage companies (they're investing in growth), but your growth rates need to be high enough that revenue eventually outpaces OpEx. If the crossover never happens in your projection, the business model has a structural problem.
 
-**Terminal multiple deserves careful thought.** This single number often dominates the DCF. A 15x revenue multiple on Year 5 revenue assumes the market will value the company richly at maturity. Public SaaS companies trade at 5-15x revenue; most other sectors are lower. If your terminal multiple accounts for more than 70% of total DCF value, your valuation is essentially a bet on the exit, not on the cash flows. That's not necessarily wrong, but you should know it's happening.
+**Terminal multiple deserves careful thought.** This single number often dominates the DCF. A 15x revenue multiple on Year 5 revenue assumes the market will value the company richly at maturity. Public SaaS companies trade at 5-15x revenue; most other sectors are lower. If your terminal multiple accounts for more than 70% of total DCF value, your valuation is essentially a bet on the exit, not on the cash flows. That's not necessarily wrong, but you should know it's happening. The Rates & Multiples tab shows the growth and profit margin your multiple depends on.
 
 **Quality scores are subjective — use them for relative comparison.** Score a company 3/5 on everything first (neutral baseline). Then ask: "Is this team *above average* or *below average* for companies at this stage?" Only move scores you can justify. The compounding effect matters: five scores of 4 (slightly above average) compound to a 1.16x multiplier — a meaningful 16% premium.
 
@@ -970,6 +979,31 @@ The crossover price is where Discount Price = Cap Price — below this price, th
 
 ---
 
+## 12. Sensitivity & Monte Carlo
+
+### What It Does
+
+It tests a simple yearly P&L: revenue, gross margin and overheads, down to EBITDA. You can use it without building a full model first. The Monte Carlo tab in the Financial Model goes further, covering cash, survival and investor returns.
+
+### How the Problem Is Decomposed
+
+The question is: *"How much should I trust this projection?"* The tool splits it in two:
+
+- **Sensitivity:** move one assumption at a time and see how far the result shifts. The longest bar is the assumption that matters most.
+- **Monte Carlo:** move all the assumptions at once, at random, thousands of times. The result is a range of outcomes instead of a single number.
+
+### How to Think About the Inputs
+
+**Use sensitivity first.** It tells you which assumption deserves your research time.
+
+**Set the spread from evidence, not habit.** A new venture's growth is far less certain than its rent.
+
+**Plans are usually optimistic.** Setting the downside for revenue growth wider than the upside reflects that, and pulls the average below your plan.
+
+**Read P10 and P90 before the median.** If the venture could not survive the P10 outcome, the plan needs more cash or less risk.
+
+---
+
 ## Connecting the Tools
 
 These tools are not meant to be used in isolation. They form an analytical chain:
@@ -985,6 +1019,7 @@ These tools are not meant to be used in isolation. They form an analytical chain
 9. **CAC Analyzer** quantifies the *cost* of acquiring each customer
 10. **Cash Management** reveals the operational *gap* between profit and cash
 11. **Venture Loan** shows how convertible note terms translate into *ownership* at conversion
+12. **Sensitivity & Monte Carlo** tests how far the projections could move, and which assumption moves them most
 
 The outputs of one tool often inform the inputs of another. For example:
 - The Revenue Streams from Business Modelling become the revenue model type in LTV Analyzer

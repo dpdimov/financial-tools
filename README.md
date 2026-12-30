@@ -49,6 +49,7 @@ financial-tools/
 |------|-----------|-------------|
 | Business Model | `static/business-modelling/` | Business Model Canvas visualization |
 | Cash Flow | `static/cash-management/` | Profit vs cash flow simulation |
+| Sensitivity & Monte Carlo | `static/sensitivity/` | Tornado and Monte Carlo on a simple P&L |
 | Glossary | `static/glossary/` | Entrepreneurial finance terminology |
 
 ## Development
@@ -155,24 +156,10 @@ Include shared navigation and styles:
   <nav class="site-nav">
     <div class="nav-container">
       <a href="../" class="nav-brand">Financial Tools</a>
-      <ul class="nav-links">
-        <li><a href="../">Home</a></li>
-        <li><a href="../business-modelling/">Business Model</a></li>
-        <li><a href="../cash-management/">Cash Flow</a></li>
-        <li><a href="../financial-model/">Financial Model</a></li>
-        <li><a href="../risk-visualizer/">Risk Visualizer</a></li>
-        <li><a href="../cap-table/">Cap Table</a></li>
-        <li><a href="../j-curve-explorer/">J-Curve</a></li>
-        <li><a href="../j-curve-fund/">Fund J-Curve</a></li>
-        <li><a href="../market-projection/">Market Sizing</a></li>
-        <li><a href="../vc-valuation/">VC Valuation</a></li>
-        <li><a href="../ltv-analyzer/">LTV Analyzer</a></li>
-        <li><a href="../cac-analyzer/">CAC Analyzer</a></li>
-        <li><a href="../new-tool/" class="active">New Tool</a></li>
-        <li><a href="../glossary/">Glossary</a></li>
-      </ul>
+      <ul class="nav-links"></ul>
     </div>
   </nav>
+  <script src="../nav.js"></script>
 
   <div id="root"></div>
   <script type="module" src="/src/main.jsx"></script>
@@ -220,7 +207,7 @@ export default function App() {
 npm install
 ```
 
-### 8. Update navigation everywhere
+### 8. Update the menu and home page
 
 See "Updating Navigation" section below.
 
@@ -241,59 +228,33 @@ Include the same navigation structure as Vite tools (see above).
 Add the new tool to the `staticDirs` array:
 
 ```javascript
-const staticDirs = ['business-modelling', 'cash-management', 'glossary', 'new-tool'];
+const staticDirs = ['business-modelling', 'cash-management', 'glossary', 'sensitivity', 'new-tool'];
 ```
 
-### 4. Update navigation everywhere
+### 4. Update the menu and home page
 
 See "Updating Navigation" section below.
 
 ## Updating Navigation
 
-When adding a new tool, update navigation in these locations:
+When adding a new tool, update two files:
 
 ### 1. Home page (index.html)
 
-Add a tool card to the grid:
+Add a tool card to the matching group:
 
 ```html
-<a href="./new-tool/" class="tool-card" style="--accent: #color;">
+<a href="./new-tool/" class="tool-card">
   <div class="tool-icon">ICON</div>
-  <div class="tool-content">
-    <h2>New Tool</h2>
-    <p>Tool description here.</p>
-    <span class="tool-category">Category</span>
-  </div>
+  <h3 class="tool-title">New Tool</h3>
+  <p class="tool-description">Tool description here.</p>
+  <span class="tool-tag">Category</span>
 </a>
 ```
 
-### 2. All Vite tools
+### 2. The menu (nav.js)
 
-Update the `<nav>` section in each `packages/*/index.html` file (9 files).
-
-### 3. All static tools
-
-Update the `<nav>` section in each `static/*/index.html` file (3 files).
-
-**Files to update:**
-- `index.html` (home)
-- `packages/cac-analyzer/index.html`
-- `packages/cap-table/index.html`
-- `packages/financial-model/index.html`
-- `packages/j-curve-explorer/index.html`
-- `packages/j-curve-fund/index.html`
-- `packages/ltv-analyzer/index.html`
-- `packages/market-projection/index.html`
-- `packages/risk-visualizer/index.html`
-- `packages/vc-valuation/index.html`
-- `static/business-modelling/index.html`
-- `static/cash-management/index.html`
-- `static/glossary/index.html`
-
-**Navigation link format:**
-```html
-<li><a href="../new-tool/">New Tool</a></li>
-```
+Add the tool's folder and label to one of the groups. Every page loads this file, so nothing else needs changing.
 
 ## Deployment
 

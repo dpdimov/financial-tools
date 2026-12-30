@@ -1741,6 +1741,9 @@ function MonteCarloTab({ model }) {
     <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
       <Card>
         <Hdr sub="Set volatility to stress-test stochastically">Simulation Configuration</Hdr>
+        <div style={{ fontSize: 13, color: C.dim, marginBottom: 14 }}>
+          No full model yet? <a href="../sensitivity/" style={{ color: C.accent }}>Sensitivity &amp; Monte Carlo</a> needs only a simple P&amp;L.
+        </div>
         <div className="mc-controls">
           <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
             <Slider label="Runs" value={numRuns} onChange={setNumRuns} min={100} max={2000} step={100} suffix="" color={C.accent} />

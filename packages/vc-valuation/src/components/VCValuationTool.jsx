@@ -1,6 +1,10 @@
 import React, { useState, useMemo } from 'react';
+import { annualFailure, riskAdjustedRate, discountedValue } from '../valuation';
 
-const VCValuationTool = ({ onOpenSeedRound }) => {
+const VCValuationTool = ({ settings, update, onOpenSeedRound, onOpenRates }) => {
+  // Shared with the Rates & Multiples tab
+  const { baseDiscountRate, survivalRate, yearsToEstablished, terminalMultiple } = settings;
+
   // Illustrative risk by round, shown for reference only. The going-concern
   // rate is the same for every round: only survival risk changes.
   const typicalByRound = [
@@ -10,11 +14,6 @@ const VCValuationTool = ({ onOpenSeedRound }) => {
     { round: 'Series B', arr: '£8m', survival: 0.50, years: 3 },
     { round: 'Growth', arr: '£30m', survival: 0.70, years: 2 }
   ];
-
-  const riskAdjustedRate = (base, survival, years) => {
-    const annualFailure = 1 - Math.pow(survival, 1 / years);
-    return (base + annualFailure) / (1 - annualFailure);
-  };
 
   // Default comparables
   const defaultComparables = [
@@ -33,12 +32,6 @@ const VCValuationTool = ({ onOpenSeedRound }) => {
   const [revenueGrowthY5, setRevenueGrowthY5] = useState(30);
   const [grossMargin, setGrossMargin] = useState(70);
   const [opexAsRevenuePct, setOpexAsRevenuePct] = useState(90); // Operating expenses as % of revenue
-  const [terminalMultiple, setTerminalMultiple] = useState(10);
-
-  // Risk Adjustment Inputs
-  const [baseDiscountRate, setBaseDiscountRate] = useState(12);
-  const [survivalRate, setSurvivalRate] = useState(35);
-  const [yearsToEstablished, setYearsToEstablished] = useState(4);
 
   // Quality Scores (1-5 scale)
   const [teamScore, setTeamScore] = useState(3);
@@ -79,30 +72,16 @@ const VCValuationTool = ({ onOpenSeedRound }) => {
     const terminalValue = revenues[5] * terminalMultiple;
 
     // === RISK ADJUSTMENT CALCULATION ===
-    const s = survivalRate / 100;
-    const n = yearsToEstablished;
     const r = baseDiscountRate / 100;
-
-    // Annual failure rate: f = 1 - s^(1/n)
-    const annualFailureRate = 1 - Math.pow(s, 1 / n);
-
-    // Adjusted discount rate: r_adj = (r + f) / (1 - f)
-    const adjustedDiscountRate = (r + annualFailureRate) / (1 - annualFailureRate);
+    const annualFailureRate = annualFailure(survivalRate / 100, yearsToEstablished);
+    const adjustedDiscountRate = riskAdjustedRate(r, annualFailureRate);
 
     // === DCF CALCULATIONS ===
-    // Base DCF (using unadjusted rate)
-    let baseDCF = 0;
-    for (let i = 0; i < 5; i++) {
-      baseDCF += cashFlows[i] / Math.pow(1 + r, i + 1);
-    }
-    baseDCF += terminalValue / Math.pow(1 + r, 5);
-
-    // Risk-adjusted DCF (using adjusted rate)
-    let adjustedDCF = 0;
-    for (let i = 0; i < 5; i++) {
-      adjustedDCF += cashFlows[i] / Math.pow(1 + adjustedDiscountRate, i + 1);
-    }
-    adjustedDCF += terminalValue / Math.pow(1 + adjustedDiscountRate, 5);
+    const baseDCF = discountedValue({ cashFlows, terminalValue, base: r });
+    // Risk-adjusted rate until established, base rate after that
+    const adjustedDCF = discountedValue({
+      cashFlows, terminalValue, base: r, failure: annualFailureRate, years: yearsToEstablished
+    });
 
     // === COMPARABLE ANALYSIS ===
     const validComparables = comparables.filter(c => c.revenue > 0 && c.valuation > 0);
@@ -214,7 +193,7 @@ const VCValuationTool = ({ onOpenSeedRound }) => {
           text-align: left;
           border-bottom: 1px solid rgba(37, 99, 235, 0.12);
         }
-        .round-guide button {
+        .round-guide button, .text-link {
           padding: 0;
           border: none;
           background: none;
@@ -223,6 +202,7 @@ const VCValuationTool = ({ onOpenSeedRound }) => {
           text-decoration: underline;
           cursor: pointer;
         }
+        .text-link { font-size: 13px; margin-top: 8px; }
 
         .panel {
           background: rgba(255, 255, 255, 0.9);
@@ -521,7 +501,7 @@ const VCValuationTool = ({ onOpenSeedRound }) => {
                     <td>{arr}</td>
                     <td>{Math.round(survival * 100)}%</td>
                     <td>{years}</td>
-                    <td>{(riskAdjustedRate(baseDiscountRate / 100, survival, years) * 100).toFixed(0)}%</td>
+                    <td>{(riskAdjustedRate(baseDiscountRate / 100, annualFailure(survival, years)) * 100).toFixed(0)}%</td>
                   </tr>
                 ))}
               </tbody>
@@ -622,8 +602,9 @@ const VCValuationTool = ({ onOpenSeedRound }) => {
                   max="30"
                   step="1"
                   value={terminalMultiple}
-                  onChange={(e) => setTerminalMultiple(Number(e.target.value))}
+                  onChange={(e) => update('terminalMultiple', Number(e.target.value))}
                 />
+                <button type="button" className="text-link" onClick={() => onOpenRates('multiple')}>What justifies this multiple?</button>
               </div>
             </div>
 
@@ -641,7 +622,7 @@ const VCValuationTool = ({ onOpenSeedRound }) => {
                   max="30"
                   step="1"
                   value={baseDiscountRate}
-                  onChange={(e) => setBaseDiscountRate(Number(e.target.value))}
+                  onChange={(e) => update('baseDiscountRate', Number(e.target.value))}
                 />
               </div>
 
@@ -656,7 +637,7 @@ const VCValuationTool = ({ onOpenSeedRound }) => {
                   max="90"
                   step="5"
                   value={survivalRate}
-                  onChange={(e) => setSurvivalRate(Number(e.target.value))}
+                  onChange={(e) => update('survivalRate', Number(e.target.value))}
                 />
               </div>
 
@@ -671,7 +652,7 @@ const VCValuationTool = ({ onOpenSeedRound }) => {
                   max="8"
                   step="1"
                   value={yearsToEstablished}
-                  onChange={(e) => setYearsToEstablished(Number(e.target.value))}
+                  onChange={(e) => update('yearsToEstablished', Number(e.target.value))}
                 />
               </div>
 
@@ -684,6 +665,7 @@ const VCValuationTool = ({ onOpenSeedRound }) => {
                   r<sub>adj</sub> = ({baseDiscountRate}% + {formatPct(calculations.annualFailureRate)}) / (1 - {formatPct(calculations.annualFailureRate)}) = <span style={{ color: '#d97706' }}>{formatPct(calculations.adjustedDiscountRate)}</span>
                 </div>
               </div>
+              <button type="button" className="text-link" onClick={() => onOpenRates('risk')}>See how this rate changes with risk</button>
             </div>
           </div>
 
@@ -841,8 +823,9 @@ const VCValuationTool = ({ onOpenSeedRound }) => {
                 lineHeight: 1.6
               }}>
                 With <strong style={{ color: '#d97706' }}>{formatPct(calculations.annualFailureRate)}</strong> annual failure probability,
-                the effective discount rate jumps from {baseDiscountRate}% to <strong style={{ color: '#d97706' }}>{formatPct(calculations.adjustedDiscountRate)}</strong>.
-                This reflects the compounding risk of total loss—not volatility, but extinction.
+                the discount rate is <strong style={{ color: '#d97706' }}>{formatPct(calculations.adjustedDiscountRate)}</strong> for
+                the {yearsToEstablished} years it takes to become established, then returns to {baseDiscountRate}%.
+                {yearsToEstablished > 5 && ' The risk beyond Year 5 is taken off the terminal value.'}
               </div>
             </div>
           </div>
