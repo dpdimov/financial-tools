@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sensitivity &amp; Monte Carlo - Financial Tools</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%232563EB'/%3E%3Ctext x='50' y='66' font-family='Arial' font-size='52' font-weight='700' text-anchor='middle' fill='white'%3E%CE%A3%3C/text%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;600;700&family=Source+Sans+3:wght@300;400;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #F8FAFC;
+    --card: #FFFFFF;
+    --card-alt: #F1F5F9;
+    --border: #E2E8F0;
+    --border-light: #CBD5E1;
+    --accent: #2563EB;
+    --accent-dim: #DBEAFE;
+    --success: #059669;
+    --success-dim: #D1FAE5;
+    --danger: #DC2626;
+    --danger-dim: #FEE2E2;
+    --warning: #D97706;
+    --warning-dim: #FEF3C7;
+    --text: #1E293B;
+    --muted: #475569;
+    --dim: #94A3B8;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Source Sans 3', -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.4;
+  }
+  .mono { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+  header {
+    background: white;
+    border-bottom: 1px solid var(--border);
+    padding: 18px 24px;
+  }
+  header h1 { font-size: 22px; font-weight: 700; }
+  header p { color: var(--muted); font-size: 14px; margin-top: 2px; }
+  main {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 20px 16px 60px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  section.card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 18px 20px;
+  }
+  section h2 {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  section h2 .step {
+    background: var(--accent);
+    color: white;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  section h3 {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 8px;
+  }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; }
+  .col { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  label {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  input[type="number"], input[type="text"], select {
+    border: 1px solid var(--border-light);
+    border-radius: 5px;
+    padding: 6px 8px;
+    font-size: 14px;
+    font-family: 'JetBrains Mono', monospace;
+    background: white;
+    color: var(--text);
+    min-width: 0;
+    width: 100%;
+  }
+  input[type="text"] { font-family: 'Source Sans 3', sans-serif; }
+  input:focus, select:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent-dim);
+  }
+  button {
+    border: 1px solid var(--border-light);
+    background: white;
+    color: var(--text);
+    padding: 6px 12px;
+    border-radius: 5px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+  button:hover { background: var(--card-alt); }
+  button.primary {
+    background: var(--accent);
+    color: white;
+    border-color: var(--accent);
+  }
+  button.primary:hover { background: #1D4ED8; }
+  button.danger { color: var(--danger); border-color: var(--danger-dim); }
+  button.danger:hover { background: var(--danger-dim); }
+  button.ghost { border-color: transparent; background: transparent; color: var(--muted); padding: 4px 8px; }
+  button.ghost:hover { background: var(--card-alt); color: var(--text); }
+  button.small { padding: 4px 8px; font-size: 12px; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  th, td {
+    padding: 7px 8px;
+    text-align: right;
+    border-bottom: 1px solid var(--border);
+  }
+  th:first-child, td:first-child { text-align: left; }
+  th {
+    background: var(--card-alt);
+    font-weight: 600;
+    color: var(--muted);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  tr.subtotal td { font-weight: 600; background: #FAFBFC; }
+  tr.total td { font-weight: 700; background: var(--accent-dim); color: var(--text); }
+  tr.divider td { border-top: 2px solid var(--border-light); }
+  td.num { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+  td.neg { color: var(--danger); }
+  td.pos { color: var(--success); }
+  .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .stack { display: flex; flex-direction: column; gap: 16px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  @media (max-width: 900px) {
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 600px) {
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+  }
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 10px;
+  }
+  .stat {
+    background: var(--card-alt);
+    padding: 10px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+  }
+  .stat .label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; font-weight: 600; }
+  .stat .value { font-family: 'JetBrains Mono', monospace; font-size: 18px; font-weight: 600; color: var(--text); margin-top: 2px; }
+  .stat.accent .value { color: var(--accent); }
+  .stat.success .value { color: var(--success); }
+  .stat.danger .value { color: var(--danger); }
+  .chart-box { position: relative; height: 280px; }
+  .chart-box.tall { height: 340px; }
+  .help {
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 4px;
+  }
+  .pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 600;
+    background: var(--accent-dim);
+    color: var(--accent);
+  }
+  .toolbar {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .toolbar .spacer { flex: 1; }
+  .cat-row {
+    display: grid;
+    grid-template-columns: 1fr 160px auto;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+  .yr-table th, .yr-table td { padding: 5px 6px; }
+  .yr-table input[type="number"] { padding: 5px 6px; font-size: 13px; min-width: 80px; }
+  details { margin-bottom: 8px; }
+  details summary {
+    cursor: pointer;
+    padding: 6px 0;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+    user-select: none;
+  }
+  details summary:hover { color: var(--text); }
+  .hint {
+    background: var(--accent-dim);
+    border-left: 3px solid var(--accent);
+    padding: 8px 12px;
+    border-radius: 4px;
+    font-size: 13px;
+    color: var(--text);
+    margin-bottom: 12px;
+  }
+</style>
+</head>
+<body>
+<nav class="site-nav">
+  <div class="nav-container">
+    <a href="../" class="nav-brand">Financial Tools</a>
+    <ul class="nav-links"></ul>
+  </div>
+</nav>
+<script src="../nav.js"></script>
+<header>
+  <h1>Sensitivity &amp; Monte Carlo</h1>
+  <p>A simple multi-year model: revenue → gross margin → overheads → EBITDA. Stress-test it.
+    For cash, survival and IRR, use the Monte Carlo tab in the <a href="../financial-model/">Financial Model</a>.</p>
+</header>
+
+<main>
+  <!-- 0. INSTRUCTIONS -->
+  <details class="card" id="instructions">
+    <summary style="font-size: 15px; font-weight: 700; color: var(--text); cursor: pointer; padding: 0;">
+      How to use this model
+    </summary>
+    <div style="margin-top: 12px; font-size: 14px; color: var(--text); line-height: 1.65;">
+      <ol style="padding-left: 22px; display: flex; flex-direction: column; gap: 6px;">
+        <li><strong>Year 1 baseline.</strong> Enter starting revenue, gross margin %, and add overhead categories with their Year 1 amounts.</li>
+        <li><strong>Project forward.</strong> Click <em>+ Add year</em> and set, for each future year: revenue growth % vs prior year, gross margin % (absolute), and an overhead growth % <em>per category</em>.</li>
+        <li><strong>Read the P&amp;L.</strong> The year-by-year income statement and charts update as you type.</li>
+        <li><strong>Sensitivity (tornado).</strong> Pick a target year and an output metric. Each parameter is shifted ± its variation (in percentage points) across all years up to the target. The longest bar = most impactful driver. Overhead growth shifts <em>all</em> categories together.</li>
+        <li><strong>Monte Carlo.</strong> Each year's parameter draws independently from a normal distribution centred on your base assumption, with the standard deviation you set. Run trials to produce a distribution of outcomes for the target year.</li>
+        <li><strong>Save &amp; share.</strong> Inputs auto-save to this browser. Export the inputs (JSON) or the P&amp;L (CSV).</li>
+      </ol>
+    </div>
+  </details>
+
+  <!-- 1. SETUP -->
+  <section class="card">
+    <h2><span class="step">1</span>Year 1 baseline</h2>
+    <div class="grid-3">
+      <div class="col">
+        <label>Currency symbol</label>
+        <input id="currency" type="text" maxlength="3" />
+      </div>
+      <div class="col">
+        <label>Year 1 revenue</label>
+        <input id="y1Revenue" type="number" step="any" />
+      </div>
+      <div class="col">
+        <label>Year 1 gross margin (%)</label>
+        <input id="y1GrossMargin" type="number" step="any" />
+      </div>
+    </div>
+
+    <h3 style="margin-top: 18px;">Overhead categories (Year 1 amounts)</h3>
+    <div id="categories"></div>
+    <button class="small" onclick="addCategory()">+ Add category</button>
+    <div class="help">Each category grows year-on-year by its own growth rate, set per-year in the next section.</div>
+  </section>
+
+  <!-- 2. YEARS -->
+  <section class="card">
+    <h2><span class="step">2</span>Year-by-year assumptions</h2>
+    <div class="toolbar">
+      <span class="pill" id="yearCountPill">1 year</span>
+      <div class="spacer"></div>
+      <button class="small" onclick="addYear()">+ Add year</button>
+      <button class="small danger" onclick="removeYear()">– Remove last</button>
+    </div>
+    <div id="yearInputs"></div>
+    <div class="help">Year 1 is the baseline (entered above). Each subsequent year applies its growth/margin assumption to the prior year.</div>
+  </section>
+
+  <!-- 3. P&L -->
+  <section class="card">
+    <h2><span class="step">3</span>P&amp;L results</h2>
+    <div class="table-wrap">
+      <table id="plTable"></table>
+    </div>
+    <div style="margin-top: 18px;" class="grid-2">
+      <div>
+        <h3>Revenue &amp; EBITDA over time</h3>
+        <div class="chart-box"><canvas id="trendChart"></canvas></div>
+      </div>
+      <div>
+        <h3>Margin trends (%)</h3>
+        <div class="chart-box"><canvas id="marginChart"></canvas></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. SENSITIVITY -->
+  <section class="card">
+    <h2><span class="step">4</span>Sensitivity (tornado)</h2>
+    <div class="hint">Each parameter is shifted ± its variation across <strong>all years up to the target year</strong>. Bars show the resulting range for the chosen output metric.</div>
+    <div class="grid-3">
+      <div class="col">
+        <label>Target year</label>
+        <select id="sensTargetYear"></select>
+      </div>
+      <div class="col">
+        <label>Output metric</label>
+        <select id="sensMetric">
+          <option value="ebitda">EBITDA</option>
+          <option value="ebitdaMargin">EBITDA margin (%)</option>
+          <option value="revenue">Revenue</option>
+          <option value="grossProfit">Gross profit</option>
+        </select>
+      </div>
+    </div>
+    <div class="grid-3" style="margin-top: 12px;">
+      <div class="col">
+        <label>Revenue growth ± (pp)</label>
+        <input id="sensRevVar" type="number" step="any" />
+      </div>
+      <div class="col">
+        <label>Gross margin ± (pp)</label>
+        <input id="sensGmVar" type="number" step="any" />
+      </div>
+      <div class="col">
+        <label>Overhead growth ± (pp)</label>
+        <input id="sensOhVar" type="number" step="any" />
+      </div>
+    </div>
+    <div style="margin-top: 16px;">
+      <div class="chart-box tall"><canvas id="tornadoChart"></canvas></div>
+    </div>
+    <div class="stat-grid" style="margin-top: 12px;">
+      <div class="stat accent">
+        <div class="label">Baseline</div>
+        <div class="value" id="sensBaseline">—</div>
+      </div>
+      <div class="stat" id="sensTopParamStat">
+        <div class="label">Most impactful</div>
+        <div class="value" id="sensTopParam">—</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. MONTE CARLO -->
+  <section class="card">
+    <h2><span class="step">5</span>Monte Carlo simulation</h2>
+    <div class="hint">Each year's growth/margin draws independently from a normal distribution centred on your base assumption with the std dev below.</div>
+    <div class="grid-3">
+      <div class="col">
+        <label>Target year</label>
+        <select id="mcTargetYear"></select>
+      </div>
+      <div class="col">
+        <label>Output metric</label>
+        <select id="mcMetric">
+          <option value="ebitda">EBITDA</option>
+          <option value="ebitdaMargin">EBITDA margin (%)</option>
+          <option value="revenue">Revenue</option>
+          <option value="grossProfit">Gross profit</option>
+        </select>
+      </div>
+      <div class="col">
+        <label>Number of trials</label>
+        <input id="mcTrials" type="number" step="500" min="100" max="50000" />
+      </div>
+    </div>
+    <div class="grid-4" style="margin-top: 12px;">
+      <div class="col">
+        <label title="Standard deviation applied to negative revenue-growth shocks">Rev growth – downside σ (pp)</label>
+        <input id="mcRevDownStd" type="number" step="any" />
+      </div>
+      <div class="col">
+        <label title="Standard deviation applied to positive revenue-growth shocks">Rev growth – upside σ (pp)</label>
+        <input id="mcRevUpStd" type="number" step="any" />
+      </div>
+      <div class="col">
+        <label>Gross margin σ (pp)</label>
+        <input id="mcGmStd" type="number" step="any" />
+      </div>
+      <div class="col">
+        <label>Overhead growth σ (pp)</label>
+        <input id="mcOhStd" type="number" step="any" />
+      </div>
+    </div>
+    <div class="help" style="margin-top: 6px;">
+      Setting downside σ &gt; upside σ creates a left-skewed (split-normal) distribution — the mode stays at your base assumption, but the mean (and percentiles) shift down to reflect optimism bias.
+    </div>
+    <div style="margin-top: 14px;">
+      <button class="primary" onclick="runMonteCarlo()">Run simulation</button>
+      <span id="mcStatus" class="help" style="margin-left: 10px;"></span>
+    </div>
+    <div style="margin-top: 16px;">
+      <div class="chart-box tall"><canvas id="mcChart"></canvas></div>
+    </div>
+    <div class="stat-grid" style="margin-top: 12px;">
+      <div class="stat"><div class="label">Mean</div><div class="value" id="mcMean">—</div></div>
+      <div class="stat"><div class="label">Std dev</div><div class="value" id="mcStd">—</div></div>
+      <div class="stat danger"><div class="label">P10 (downside)</div><div class="value" id="mcP10">—</div></div>
+      <div class="stat accent"><div class="label">P50 (median)</div><div class="value" id="mcP50">—</div></div>
+      <div class="stat success"><div class="label">P90 (upside)</div><div class="value" id="mcP90">—</div></div>
+      <div class="stat"><div class="label">P(metric &lt; 0)</div><div class="value" id="mcLossProb">—</div></div>
+    </div>
+  </section>
+
+  <!-- 6. MANAGE -->
+  <section class="card">
+    <h2><span class="step">6</span>Manage</h2>
+    <div class="toolbar">
+      <button onclick="exportJSON()">Export JSON</button>
+      <button onclick="exportCSV()">Export P&amp;L (CSV)</button>
+      <button onclick="document.getElementById('importFile').click()">Import JSON</button>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(event)">
+      <div class="spacer"></div>
+      <button class="danger" onclick="resetAll()">Reset to defaults</button>
+    </div>
+    <div class="help">Your model auto-saves to this browser's local storage.</div>
+  </section>
+</main>
+
+<footer style="text-align: center; padding: 40px 20px; color: #64748b; font-size: 0.9rem; border-top: 1px solid #e2e8f0;">
+  <p>Dimo Dimov | Entrepreneurial Finance Tools</p>
+</footer>
+
+<script>
+// ─── DEFAULT STATE ─────────────────────────────────────────────────────────
+const DEFAULT_STATE = {
+  currency: '£',
+  year1: { revenue: 1000000, grossMarginPercent: 60 },
+  overheadCategories: [
+    { name: 'Salaries', amount: 300000 },
+    { name: 'Rent & utilities', amount: 60000 },
+    { name: 'Marketing', amount: 80000 },
+    { name: 'Other operating', amount: 40000 },
+  ],
+  yearAssumptions: [
+    { revenueGrowthPercent: 25, grossMarginPercent: 60, overheadGrowthByCategory: [15, 5, 25, 10] },
+    { revenueGrowthPercent: 25, grossMarginPercent: 60, overheadGrowthByCategory: [12, 5, 20, 10] },
+    { revenueGrowthPercent: 20, grossMarginPercent: 62, overheadGrowthByCategory: [10, 4, 15, 8] },
+    { revenueGrowthPercent: 18, grossMarginPercent: 62, overheadGrowthByCategory: [8, 3, 12, 6] },
+  ],
+  sensitivity: {
+    targetYear: 5,
+    metric: 'ebitda',
+    revenueGrowthVar: 5,
+    grossMarginVar: 5,
+    overheadGrowthVar: 5,
+  },
+  montecarlo: {
+    targetYear: 5,
+    metric: 'ebitda',
+    revenueGrowthDownsideStd: 8,
+    revenueGrowthUpsideStd: 3,
+    grossMarginStd: 3,
+    overheadGrowthStd: 3,
+    trials: 5000,
+  },
+};
+
+const STORAGE_KEY = 'sensitivity-model-v1';
+let state;
+
+function migrateState(s) {
+  const num = v => Number(v) || 0;
+  if (!s.overheadCategories) s.overheadCategories = [];
+  if (!s.yearAssumptions) s.yearAssumptions = [];
+  const nCats = s.overheadCategories.length;
+  s.overheadCategories.forEach(c => { c.amount = num(c.amount); });
+  s.yearAssumptions.forEach(a => {
+    a.revenueGrowthPercent = num(a.revenueGrowthPercent);
+    a.grossMarginPercent = num(a.grossMarginPercent);
+    if (!Array.isArray(a.overheadGrowthByCategory)) {
+      const legacy = typeof a.overheadGrowthPercent === 'number' ? a.overheadGrowthPercent : 10;
+      a.overheadGrowthByCategory = new Array(nCats).fill(legacy);
+    }
+    while (a.overheadGrowthByCategory.length < nCats) a.overheadGrowthByCategory.push(10);
+    a.overheadGrowthByCategory.length = nCats;
+    a.overheadGrowthByCategory = a.overheadGrowthByCategory.map(num);
+    delete a.overheadGrowthPercent;
+  });
+  if (s.montecarlo && typeof s.montecarlo.revenueGrowthStd === 'number') {
+    if (s.montecarlo.revenueGrowthDownsideStd == null) s.montecarlo.revenueGrowthDownsideStd = s.montecarlo.revenueGrowthStd;
+    if (s.montecarlo.revenueGrowthUpsideStd == null) s.montecarlo.revenueGrowthUpsideStd = s.montecarlo.revenueGrowthStd;
+    delete s.montecarlo.revenueGrowthStd;
+  }
+  return s;
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return migrateState(JSON.parse(raw));
+  } catch (e) {}
+  return JSON.parse(JSON.stringify(DEFAULT_STATE));
+}
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+// ─── FORMATTERS ────────────────────────────────────────────────────────────
+function fmtCurrency(n) {
+  if (n == null || isNaN(n)) return '—';
+  const sign = n < 0 ? '-' : '';
+  const a = Math.abs(n);
+  const c = state.currency || '';
+  if (a >= 1e9) return `${sign}${c}${(a/1e9).toFixed(2)}B`;
+  if (a >= 1e6) return `${sign}${c}${(a/1e6).toFixed(2)}M`;
+  if (a >= 1e3) return `${sign}${c}${(a/1e3).toFixed(1)}K`;
+  return `${sign}${c}${a.toFixed(0)}`;
+}
+function fmtPct(n) {
+  if (n == null || isNaN(n)) return '—';
+  return `${n.toFixed(1)}%`;
+}
+function fmtMetric(value, metric) {
+  if (value == null || isNaN(value)) return '—';
+  if (metric === 'ebitdaMargin') return fmtPct(value);
+  return fmtCurrency(value);
+}
+
+// ─── CALC ENGINE ───────────────────────────────────────────────────────────
+function computeYears(s) {
+  const years = [];
+  const y1Rev = s.year1.revenue;
+  const y1Gm = s.year1.grossMarginPercent;
+  const y1Gp = y1Rev * (y1Gm / 100);
+  const y1Cogs = y1Rev - y1Gp;
+  const y1Overheads = s.overheadCategories.map(c => ({ name: c.name, amount: c.amount }));
+  const y1TotalOh = y1Overheads.reduce((a, o) => a + o.amount, 0);
+  const y1Ebitda = y1Gp - y1TotalOh;
+  years.push({
+    revenue: y1Rev, cogs: y1Cogs, grossProfit: y1Gp,
+    grossMarginPercent: y1Gm,
+    overheads: y1Overheads, totalOverhead: y1TotalOh,
+    ebitda: y1Ebitda,
+    ebitdaMarginPercent: y1Rev > 0 ? (y1Ebitda / y1Rev) * 100 : 0,
+  });
+  for (let i = 0; i < s.yearAssumptions.length; i++) {
+    const prev = years[i];
+    const a = s.yearAssumptions[i];
+    const revenue = prev.revenue * (1 + a.revenueGrowthPercent / 100);
+    const gm = a.grossMarginPercent;
+    const grossProfit = revenue * (gm / 100);
+    const cogs = revenue - grossProfit;
+    const overheads = prev.overheads.map((o, ci) => ({
+      name: o.name,
+      amount: o.amount * (1 + (a.overheadGrowthByCategory[ci] ?? 0) / 100),
+    }));
+    const totalOverhead = overheads.reduce((s, o) => s + o.amount, 0);
+    const ebitda = grossProfit - totalOverhead;
+    years.push({
+      revenue, cogs, grossProfit, grossMarginPercent: gm,
+      overheads, totalOverhead, ebitda,
+      ebitdaMarginPercent: revenue > 0 ? (ebitda / revenue) * 100 : 0,
+    });
+  }
+  return years;
+}
+
+function getMetric(years, targetYear, metric) {
+  const y = years[targetYear - 1];
+  if (!y) return null;
+  if (metric === 'ebitda') return y.ebitda;
+  if (metric === 'ebitdaMargin') return y.ebitdaMarginPercent;
+  if (metric === 'revenue') return y.revenue;
+  if (metric === 'grossProfit') return y.grossProfit;
+  return null;
+}
+
+function totalYears() { return state.yearAssumptions.length + 1; }
+
+// ─── RENDER: SETUP ─────────────────────────────────────────────────────────
+function renderSetup() {
+  document.getElementById('currency').value = state.currency;
+  document.getElementById('y1Revenue').value = state.year1.revenue;
+  document.getElementById('y1GrossMargin').value = state.year1.grossMarginPercent;
+
+  const wrap = document.getElementById('categories');
+  wrap.innerHTML = '';
+  state.overheadCategories.forEach((cat, i) => {
+    const row = document.createElement('div');
+    row.className = 'cat-row';
+    row.innerHTML = `
+      <input type="text" value="${escapeHtml(cat.name)}" data-cat-name="${i}" placeholder="Category name">
+      <input type="number" step="any" value="${cat.amount}" data-cat-amount="${i}" placeholder="Amount">
+      <button class="ghost small" data-cat-remove="${i}" title="Remove">✕</button>
+    `;
+    wrap.appendChild(row);
+  });
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+// ─── RENDER: YEAR INPUTS ───────────────────────────────────────────────────
+function renderYearInputs() {
+  document.getElementById('yearCountPill').textContent = `${totalYears()} year${totalYears() === 1 ? '' : 's'}`;
+  const wrap = document.getElementById('yearInputs');
+  wrap.innerHTML = '';
+  if (state.yearAssumptions.length === 0) {
+    wrap.innerHTML = '<div class="help">Add years to project beyond Year 1.</div>';
+    return;
+  }
+  const cats = state.overheadCategories;
+  const headers = [
+    '<th style="min-width:60px;">Year</th>',
+    '<th style="min-width:110px;">Rev growth %</th>',
+    '<th style="min-width:110px;">Gross margin %</th>',
+    ...cats.map(c => `<th style="min-width:110px;" title="${escapeHtml(c.name)} growth %">${escapeHtml(c.name)} %</th>`),
+  ].join('');
+  const rowsHtml = state.yearAssumptions.map((a, i) => {
+    const yr = i + 2;
+    const catCells = cats.map((_, ci) =>
+      `<td><input type="number" step="any" value="${a.overheadGrowthByCategory[ci] ?? 0}" data-yr-oh-y="${i}" data-yr-oh-c="${ci}"></td>`
+    ).join('');
+    return `<tr>
+      <td class="mono" style="font-weight:600; color:var(--muted);">Y${yr}</td>
+      <td><input type="number" step="any" value="${a.revenueGrowthPercent}" data-yr-rev="${i}"></td>
+      <td><input type="number" step="any" value="${a.grossMarginPercent}" data-yr-gm="${i}"></td>
+      ${catCells}
+    </tr>`;
+  }).join('');
+  const html = `<div class="table-wrap"><table class="yr-table"><thead><tr>${headers}</tr></thead><tbody>${rowsHtml}</tbody></table></div>`;
+  wrap.innerHTML = html;
+}
+
+// ─── RENDER: P&L TABLE ─────────────────────────────────────────────────────
+function renderPL() {
+  const years = computeYears(state);
+  const tbl = document.getElementById('plTable');
+  const yrCols = years.map((_, i) => `<th>Year ${i+1}</th>`).join('');
+  const rows = [];
+  rows.push(`<tr><td>Revenue</td>${years.map(y => `<td class="num">${fmtCurrency(y.revenue)}</td>`).join('')}</tr>`);
+  rows.push(`<tr><td>COGS</td>${years.map(y => `<td class="num neg">(${fmtCurrency(y.cogs)})</td>`).join('')}</tr>`);
+  rows.push(`<tr class="subtotal"><td>Gross profit</td>${years.map(y => `<td class="num">${fmtCurrency(y.grossProfit)}</td>`).join('')}</tr>`);
+  rows.push(`<tr><td style="color:var(--muted); font-style:italic;">Gross margin %</td>${years.map(y => `<td class="num" style="color:var(--muted);">${fmtPct(y.grossMarginPercent)}</td>`).join('')}</tr>`);
+  rows.push(`<tr class="divider"><td colspan="${years.length+1}" style="padding:4px; color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:0.04em;">Overheads</td></tr>`);
+  state.overheadCategories.forEach((cat, ci) => {
+    rows.push(`<tr><td>${escapeHtml(cat.name)}</td>${years.map(y => `<td class="num neg">(${fmtCurrency(y.overheads[ci].amount)})</td>`).join('')}</tr>`);
+  });
+  rows.push(`<tr class="subtotal"><td>Total overhead</td>${years.map(y => `<td class="num neg">(${fmtCurrency(y.totalOverhead)})</td>`).join('')}</tr>`);
+  rows.push(`<tr class="total"><td>EBITDA</td>${years.map(y => `<td class="num ${y.ebitda < 0 ? 'neg' : ''}">${fmtCurrency(y.ebitda)}</td>`).join('')}</tr>`);
+  rows.push(`<tr><td style="color:var(--muted); font-style:italic;">EBITDA margin %</td>${years.map(y => `<td class="num" style="color:var(--muted);">${fmtPct(y.ebitdaMarginPercent)}</td>`).join('')}</tr>`);
+  tbl.innerHTML = `<thead><tr><th></th>${yrCols}</tr></thead><tbody>${rows.join('')}</tbody>`;
+  return years;
+}
+
+// ─── CHARTS ───────────────────────────────────────────────────────────────
+let trendChart, marginChart, tornadoChart, mcChart;
+
+function destroyChart(c) { if (c) c.destroy(); }
+
+function renderTrendChart(years) {
+  destroyChart(trendChart);
+  const labels = years.map((_, i) => `Year ${i+1}`);
+  const ctx = document.getElementById('trendChart').getContext('2d');
+  trendChart = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [
+        { label: 'Revenue', data: years.map(y => y.revenue), backgroundColor: '#DBEAFE', borderColor: '#2563EB', borderWidth: 1, order: 2 },
+        { label: 'EBITDA', data: years.map(y => y.ebitda), type: 'line', borderColor: '#059669', backgroundColor: '#D1FAE5', tension: 0.25, fill: false, pointRadius: 4, order: 1 },
+      ],
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'bottom' },
+        tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${fmtCurrency(ctx.parsed.y)}` } },
+      },
+      scales: { y: { ticks: { callback: v => fmtCurrency(v) } } },
+    },
+  });
+}
+
+function renderMarginChart(years) {
+  destroyChart(marginChart);
+  const labels = years.map((_, i) => `Year ${i+1}`);
+  const ctx = document.getElementById('marginChart').getContext('2d');
+  marginChart = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        { label: 'Gross margin %', data: years.map(y => y.grossMarginPercent), borderColor: '#2563EB', backgroundColor: '#DBEAFE', tension: 0.25, fill: false, pointRadius: 4 },
+        { label: 'EBITDA margin %', data: years.map(y => y.ebitdaMarginPercent), borderColor: '#059669', backgroundColor: '#D1FAE5', tension: 0.25, fill: false, pointRadius: 4 },
+      ],
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'bottom' },
+        tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${fmtPct(ctx.parsed.y)}` } },
+      },
+      scales: { y: { ticks: { callback: v => `${v}%` } } },
+    },
+  });
+}
+
+// ─── SENSITIVITY ──────────────────────────────────────────────────────────
+function applyShift(s, targetYear, paramKey, shift) {
+  const cloned = JSON.parse(JSON.stringify(s));
+  if (paramKey === 'grossMargin') {
+    cloned.year1.grossMarginPercent += shift;
+  }
+  const upTo = Math.min(cloned.yearAssumptions.length, targetYear - 1);
+  for (let i = 0; i < upTo; i++) {
+    if (paramKey === 'revenueGrowth') cloned.yearAssumptions[i].revenueGrowthPercent += shift;
+    if (paramKey === 'grossMargin') cloned.yearAssumptions[i].grossMarginPercent += shift;
+    if (paramKey === 'overheadGrowth') {
+      cloned.yearAssumptions[i].overheadGrowthByCategory =
+        cloned.yearAssumptions[i].overheadGrowthByCategory.map(g => g + shift);
+    }
+  }
+  return computeYears(cloned);
+}
+
+function renderTornado() {
+  const tgt = state.sensitivity.targetYear;
+  const metric = state.sensitivity.metric;
+  const baseYears = computeYears(state);
+  const baseValue = getMetric(baseYears, tgt, metric);
+
+  const params = [
+    { key: 'revenueGrowth', label: 'Revenue growth', variation: state.sensitivity.revenueGrowthVar },
+    { key: 'grossMargin', label: 'Gross margin', variation: state.sensitivity.grossMarginVar },
+    { key: 'overheadGrowth', label: 'Overhead growth', variation: state.sensitivity.overheadGrowthVar },
+  ];
+
+  const bars = params.map(p => {
+    const upYears = applyShift(state, tgt, p.key, +p.variation);
+    const dnYears = applyShift(state, tgt, p.key, -p.variation);
+    const upVal = getMetric(upYears, tgt, metric);
+    const dnVal = getMetric(dnYears, tgt, metric);
+    return {
+      label: `${p.label} (±${p.variation}pp)`,
+      key: p.key,
+      low: Math.min(upVal, dnVal),
+      high: Math.max(upVal, dnVal),
+      delta: Math.abs(upVal - dnVal),
+    };
+  }).sort((a, b) => b.delta - a.delta);
+
+  document.getElementById('sensBaseline').textContent = fmtMetric(baseValue, metric);
+  document.getElementById('sensTopParam').textContent = bars[0] ? `${bars[0].label.split(' (')[0]}` : '—';
+
+  destroyChart(tornadoChart);
+  const ctx = document.getElementById('tornadoChart').getContext('2d');
+  tornadoChart = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: bars.map(b => b.label),
+      datasets: [{
+        label: 'Range',
+        data: bars.map(b => [b.low, b.high]),
+        backgroundColor: bars.map(b => b.high - b.low > 0 ? '#DBEAFE' : '#FEE2E2'),
+        borderColor: '#2563EB',
+        borderWidth: 1,
+      }],
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      layout: { padding: { top: 18 } },
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: ctx => {
+              const [lo, hi] = ctx.parsed._custom ? [ctx.parsed._custom.min, ctx.parsed._custom.max] : ctx.raw;
+              return `Range: ${fmtMetric(lo, metric)} → ${fmtMetric(hi, metric)} (Δ ${fmtMetric(hi - lo, metric)})`;
+            },
+          },
+        },
+      },
+      scales: {
+        x: {
+          ticks: { callback: v => metric === 'ebitdaMargin' ? `${v.toFixed(1)}%` : fmtCurrency(v) },
+          grid: { color: '#E2E8F0' },
+        },
+        y: { grid: { display: false } },
+      },
+    },
+    plugins: [{
+      id: 'baselineLine',
+      afterDraw(chart) {
+        const xScale = chart.scales.x;
+        const xPos = xScale.getPixelForValue(baseValue);
+        const ctx = chart.ctx;
+        ctx.save();
+        ctx.strokeStyle = '#1E293B';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(xPos, chart.chartArea.top);
+        ctx.lineTo(xPos, chart.chartArea.bottom);
+        ctx.stroke();
+        ctx.fillStyle = '#1E293B';
+        ctx.font = '600 11px JetBrains Mono';
+        ctx.textAlign = 'center';
+        ctx.fillText('Baseline', xPos, chart.chartArea.top - 4);
+        ctx.restore();
+      },
+    }],
+  });
+}
+
+// ─── MONTE CARLO ──────────────────────────────────────────────────────────
+function randomNormal(mean, std) {
+  let u1 = Math.random(); if (u1 === 0) u1 = 1e-10;
+  const u2 = Math.random();
+  const z = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+  return mean + z * std;
+}
+function randomSplitNormal(mean, downStd, upStd) {
+  let u1 = Math.random(); if (u1 === 0) u1 = 1e-10;
+  const u2 = Math.random();
+  const z = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+  return mean + z * (z < 0 ? downStd : upStd);
+}
+function percentile(sorted, p) {
+  const idx = (sorted.length - 1) * p;
+  const lo = Math.floor(idx), hi = Math.ceil(idx);
+  return sorted[lo] + (sorted[hi] - sorted[lo]) * (idx - lo);
+}
+function mean(arr) { return arr.reduce((a,b)=>a+b,0) / arr.length; }
+function stdDev(arr, m) {
+  return Math.sqrt(arr.reduce((a,b) => a + (b-m)*(b-m), 0) / arr.length);
+}
+
+function runMonteCarlo() {
+  const cfg = state.montecarlo;
+  const tgt = cfg.targetYear;
+  const metric = cfg.metric;
+  const trials = Math.max(100, Math.min(50000, cfg.trials | 0));
+  const status = document.getElementById('mcStatus');
+  status.textContent = `Running ${trials.toLocaleString()} trials…`;
+
+  setTimeout(() => {
+    const results = new Array(trials);
+    const upTo = Math.min(state.yearAssumptions.length, tgt - 1);
+    const baseAssumptions = state.yearAssumptions.slice(0, upTo).map(a => ({
+      ...a,
+      overheadGrowthByCategory: [...a.overheadGrowthByCategory],
+    }));
+    const nCats = state.overheadCategories.length;
+
+    for (let t = 0; t < trials; t++) {
+      const cloned = JSON.parse(JSON.stringify(state));
+      for (let y = 0; y < upTo; y++) {
+        cloned.yearAssumptions[y].revenueGrowthPercent =
+          randomSplitNormal(baseAssumptions[y].revenueGrowthPercent, cfg.revenueGrowthDownsideStd, cfg.revenueGrowthUpsideStd);
+        cloned.yearAssumptions[y].grossMarginPercent =
+          baseAssumptions[y].grossMarginPercent + randomNormal(0, cfg.grossMarginStd);
+        for (let ci = 0; ci < nCats; ci++) {
+          cloned.yearAssumptions[y].overheadGrowthByCategory[ci] =
+            baseAssumptions[y].overheadGrowthByCategory[ci] + randomNormal(0, cfg.overheadGrowthStd);
+        }
+      }
+      const years = computeYears(cloned);
+      results[t] = getMetric(years, tgt, metric);
+    }
+
+    const sorted = [...results].sort((a, b) => a - b);
+    const m = mean(results);
+    const sd = stdDev(results, m);
+    const p10 = percentile(sorted, 0.10);
+    const p50 = percentile(sorted, 0.50);
+    const p90 = percentile(sorted, 0.90);
+    const lossProb = results.filter(v => v < 0).length / results.length;
+
+    document.getElementById('mcMean').textContent = fmtMetric(m, metric);
+    document.getElementById('mcStd').textContent = fmtMetric(sd, metric);
+    document.getElementById('mcP10').textContent = fmtMetric(p10, metric);
+    document.getElementById('mcP50').textContent = fmtMetric(p50, metric);
+    document.getElementById('mcP90').textContent = fmtMetric(p90, metric);
+    document.getElementById('mcLossProb').textContent = `${(lossProb * 100).toFixed(1)}%`;
+
+    renderMcChart(results, sorted, metric, p10, p50, p90);
+    status.textContent = `Done — ${trials.toLocaleString()} trials.`;
+  }, 30);
+}
+
+function renderMcChart(values, sorted, metric, p10, p50, p90) {
+  const nBins = 40;
+  const min = sorted[0];
+  const max = sorted[sorted.length - 1];
+  const binWidth = (max - min) / nBins || 1;
+  const bins = new Array(nBins).fill(0);
+  values.forEach(v => {
+    let idx = Math.floor((v - min) / binWidth);
+    if (idx >= nBins) idx = nBins - 1;
+    if (idx < 0) idx = 0;
+    bins[idx]++;
+  });
+  const labels = bins.map((_, i) => min + (i + 0.5) * binWidth);
+
+  destroyChart(mcChart);
+  const ctx = document.getElementById('mcChart').getContext('2d');
+  mcChart = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: labels.map(l => metric === 'ebitdaMargin' ? `${l.toFixed(1)}%` : fmtCurrency(l)),
+      datasets: [{
+        label: 'Trials',
+        data: bins,
+        backgroundColor: labels.map(l => {
+          if (l < 0) return '#FEE2E2';
+          if (l < p10) return '#FEF3C7';
+          if (l > p90) return '#D1FAE5';
+          return '#DBEAFE';
+        }),
+        borderColor: '#2563EB',
+        borderWidth: 0.5,
+      }],
+    },
+    options: {
+      layout: { padding: { top: 18 } },
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            title: items => `Outcome ≈ ${items[0].label}`,
+            label: item => `${item.parsed.y} trials`,
+          },
+        },
+      },
+      scales: {
+        x: { grid: { display: false }, ticks: { maxTicksLimit: 10, autoSkip: true } },
+        y: { title: { display: true, text: 'Frequency' } },
+      },
+    },
+    plugins: [{
+      id: 'percentileLines',
+      afterDraw(chart) {
+        const xScale = chart.scales.x;
+        const c = chart.ctx;
+        const lines = [
+          { v: p10, label: 'P10', color: '#D97706' },
+          { v: p50, label: 'P50', color: '#1E293B' },
+          { v: p90, label: 'P90', color: '#059669' },
+        ];
+        lines.forEach(line => {
+          const binIdx = Math.min(nBins - 1, Math.max(0, Math.floor((line.v - min) / binWidth)));
+          const xPos = xScale.getPixelForValue(binIdx);
+          c.save();
+          c.strokeStyle = line.color;
+          c.lineWidth = 2;
+          c.setLineDash([4, 3]);
+          c.beginPath();
+          c.moveTo(xPos, chart.chartArea.top);
+          c.lineTo(xPos, chart.chartArea.bottom);
+          c.stroke();
+          c.fillStyle = line.color;
+          c.font = '600 11px JetBrains Mono';
+          c.textAlign = 'center';
+          c.fillText(line.label, xPos, chart.chartArea.top - 4);
+          c.restore();
+        });
+      },
+    }],
+  });
+}
+
+// ─── DROPDOWN POPULATION ───────────────────────────────────────────────────
+function populateYearDropdowns() {
+  const max = totalYears();
+  ['sensTargetYear', 'mcTargetYear'].forEach(id => {
+    const sel = document.getElementById(id);
+    const cur = parseInt(sel.value, 10);
+    sel.innerHTML = '';
+    for (let y = 1; y <= max; y++) {
+      const opt = document.createElement('option');
+      opt.value = y;
+      opt.textContent = `Year ${y}`;
+      sel.appendChild(opt);
+    }
+    let val;
+    if (id === 'sensTargetYear') val = Math.min(state.sensitivity.targetYear, max);
+    else val = Math.min(state.montecarlo.targetYear, max);
+    sel.value = val;
+    if (id === 'sensTargetYear') state.sensitivity.targetYear = val;
+    else state.montecarlo.targetYear = val;
+  });
+}
+
+function renderSensControls() {
+  document.getElementById('sensMetric').value = state.sensitivity.metric;
+  document.getElementById('sensRevVar').value = state.sensitivity.revenueGrowthVar;
+  document.getElementById('sensGmVar').value = state.sensitivity.grossMarginVar;
+  document.getElementById('sensOhVar').value = state.sensitivity.overheadGrowthVar;
+}
+function renderMcControls() {
+  document.getElementById('mcMetric').value = state.montecarlo.metric;
+  document.getElementById('mcTrials').value = state.montecarlo.trials;
+  document.getElementById('mcRevDownStd').value = state.montecarlo.revenueGrowthDownsideStd;
+  document.getElementById('mcRevUpStd').value = state.montecarlo.revenueGrowthUpsideStd;
+  document.getElementById('mcGmStd').value = state.montecarlo.grossMarginStd;
+  document.getElementById('mcOhStd').value = state.montecarlo.overheadGrowthStd;
+}
+
+// ─── RENDER-ALL ────────────────────────────────────────────────────────────
+function renderAll() {
+  renderSetup();
+  renderYearInputs();
+  populateYearDropdowns();
+  renderSensControls();
+  renderMcControls();
+  const years = renderPL();
+  renderTrendChart(years);
+  renderMarginChart(years);
+  renderTornado();
+  saveState();
+}
+
+function recomputeOnly() {
+  const years = renderPL();
+  renderTrendChart(years);
+  renderMarginChart(years);
+  renderTornado();
+  saveState();
+}
+
+// ─── ACTIONS ───────────────────────────────────────────────────────────────
+function addCategory() {
+  state.overheadCategories.push({ name: 'New category', amount: 0 });
+  state.yearAssumptions.forEach(a => a.overheadGrowthByCategory.push(10));
+  renderAll();
+}
+function removeCategory(i) {
+  state.overheadCategories.splice(i, 1);
+  state.yearAssumptions.forEach(a => a.overheadGrowthByCategory.splice(i, 1));
+  renderAll();
+}
+function addYear() {
+  const nCats = state.overheadCategories.length;
+  const last = state.yearAssumptions[state.yearAssumptions.length - 1];
+  const next = last
+    ? { revenueGrowthPercent: last.revenueGrowthPercent, grossMarginPercent: last.grossMarginPercent, overheadGrowthByCategory: [...last.overheadGrowthByCategory] }
+    : { revenueGrowthPercent: 20, grossMarginPercent: state.year1.grossMarginPercent, overheadGrowthByCategory: new Array(nCats).fill(10) };
+  state.yearAssumptions.push(next);
+  renderAll();
+}
+function removeYear() {
+  if (state.yearAssumptions.length === 0) return;
+  state.yearAssumptions.pop();
+  renderAll();
+}
+function resetAll() {
+  if (!confirm('Reset all inputs to defaults?')) return;
+  state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+  renderAll();
+}
+function csvEscape(v) {
+  if (v == null) return '';
+  const s = String(v);
+  if (/[",\n]/.test(s)) return `"${s.replace(/"/g, '""')}"`;
+  return s;
+}
+function round(n, d = 2) {
+  if (n == null || isNaN(n)) return '';
+  const f = Math.pow(10, d);
+  return Math.round(n * f) / f;
+}
+function exportCSV() {
+  const years = computeYears(state);
+  const yrLabels = years.map((_, i) => `Year ${i+1}`);
+  const lines = [];
+  lines.push(['EBITDA model — exported ' + new Date().toISOString().slice(0, 10)].map(csvEscape).join(','));
+  lines.push('');
+  lines.push(['Assumptions'].map(csvEscape).join(','));
+  lines.push(['', ...yrLabels].map(csvEscape).join(','));
+  lines.push(['Revenue growth %', '', ...state.yearAssumptions.map(a => round(a.revenueGrowthPercent, 2))].map(csvEscape).join(','));
+  lines.push(['Gross margin %', round(state.year1.grossMarginPercent, 2), ...state.yearAssumptions.map(a => round(a.grossMarginPercent, 2))].map(csvEscape).join(','));
+  state.overheadCategories.forEach((cat, ci) => {
+    lines.push([`${cat.name} growth %`, '', ...state.yearAssumptions.map(a => round(a.overheadGrowthByCategory[ci], 2))].map(csvEscape).join(','));
+  });
+  lines.push('');
+  lines.push(['P&L'].map(csvEscape).join(','));
+  lines.push(['', ...yrLabels].map(csvEscape).join(','));
+  lines.push(['Revenue', ...years.map(y => round(y.revenue, 2))].map(csvEscape).join(','));
+  lines.push(['COGS', ...years.map(y => -round(y.cogs, 2))].map(csvEscape).join(','));
+  lines.push(['Gross profit', ...years.map(y => round(y.grossProfit, 2))].map(csvEscape).join(','));
+  lines.push(['Gross margin %', ...years.map(y => round(y.grossMarginPercent, 2))].map(csvEscape).join(','));
+  state.overheadCategories.forEach((cat, ci) => {
+    lines.push([cat.name, ...years.map(y => -round(y.overheads[ci].amount, 2))].map(csvEscape).join(','));
+  });
+  lines.push(['Total overhead', ...years.map(y => -round(y.totalOverhead, 2))].map(csvEscape).join(','));
+  lines.push(['EBITDA', ...years.map(y => round(y.ebitda, 2))].map(csvEscape).join(','));
+  lines.push(['EBITDA margin %', ...years.map(y => round(y.ebitdaMarginPercent, 2))].map(csvEscape).join(','));
+  const csv = lines.join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'sensitivity-pl.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+function exportJSON() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'sensitivity-model.json';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+function importJSON(ev) {
+  const file = ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      // shallow validation
+      if (!parsed.year1 || !parsed.overheadCategories) throw new Error('Invalid file');
+      state = migrateState({...JSON.parse(JSON.stringify(DEFAULT_STATE)), ...parsed});
+      renderAll();
+    } catch (err) { alert('Could not import: ' + err.message); }
+  };
+  reader.readAsText(file);
+  ev.target.value = '';
+}
+
+// ─── EVENT WIRING ──────────────────────────────────────────────────────────
+function wireEvents() {
+  document.body.addEventListener('input', e => {
+    const t = e.target;
+    let dirty = true;
+    if (t.id === 'currency') state.currency = t.value || '£';
+    else if (t.id === 'y1Revenue') state.year1.revenue = parseFloat(t.value) || 0;
+    else if (t.id === 'y1GrossMargin') state.year1.grossMarginPercent = parseFloat(t.value) || 0;
+    else if (t.dataset.catName != null) state.overheadCategories[+t.dataset.catName].name = t.value;
+    else if (t.dataset.catAmount != null) state.overheadCategories[+t.dataset.catAmount].amount = parseFloat(t.value) || 0;
+    else if (t.dataset.yrRev != null) state.yearAssumptions[+t.dataset.yrRev].revenueGrowthPercent = parseFloat(t.value) || 0;
+    else if (t.dataset.yrGm != null) state.yearAssumptions[+t.dataset.yrGm].grossMarginPercent = parseFloat(t.value) || 0;
+    else if (t.dataset.yrOhY != null) {
+      const yi = +t.dataset.yrOhY, ci = +t.dataset.yrOhC;
+      state.yearAssumptions[yi].overheadGrowthByCategory[ci] = parseFloat(t.value) || 0;
+    }
+    else if (t.id === 'sensTargetYear') state.sensitivity.targetYear = +t.value;
+    else if (t.id === 'sensMetric') state.sensitivity.metric = t.value;
+    else if (t.id === 'sensRevVar') state.sensitivity.revenueGrowthVar = parseFloat(t.value) || 0;
+    else if (t.id === 'sensGmVar') state.sensitivity.grossMarginVar = parseFloat(t.value) || 0;
+    else if (t.id === 'sensOhVar') state.sensitivity.overheadGrowthVar = parseFloat(t.value) || 0;
+    else if (t.id === 'mcTargetYear') state.montecarlo.targetYear = +t.value;
+    else if (t.id === 'mcMetric') state.montecarlo.metric = t.value;
+    else if (t.id === 'mcTrials') state.montecarlo.trials = parseInt(t.value, 10) || 5000;
+    else if (t.id === 'mcRevDownStd') state.montecarlo.revenueGrowthDownsideStd = parseFloat(t.value) || 0;
+    else if (t.id === 'mcRevUpStd') state.montecarlo.revenueGrowthUpsideStd = parseFloat(t.value) || 0;
+    else if (t.id === 'mcGmStd') state.montecarlo.grossMarginStd = parseFloat(t.value) || 0;
+    else if (t.id === 'mcOhStd') state.montecarlo.overheadGrowthStd = parseFloat(t.value) || 0;
+    else dirty = false;
+    if (dirty) recomputeOnly();
+  });
+  document.body.addEventListener('change', e => {
+    const t = e.target;
+    if (t.id === 'sensTargetYear' || t.id === 'sensMetric' || t.id === 'mcTargetYear' || t.id === 'mcMetric') {
+      recomputeOnly();
+    }
+  });
+  document.body.addEventListener('click', e => {
+    const t = e.target;
+    if (t.dataset.catRemove != null) removeCategory(+t.dataset.catRemove);
+  });
+}
+
+// ─── BOOT ──────────────────────────────────────────────────────────────────
+state = loadState();
+wireEvents();
+renderAll();
+</script>
+<script>
+  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+</script>
+<script defer src="/_vercel/insights/script.js"></script>
+</body>
+</html>
