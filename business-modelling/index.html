@@ -222,9 +222,33 @@
         /* Print Buttons */
         .print-buttons {
             display: flex;
+            flex-wrap: wrap;
             gap: 0.5rem;
             justify-content: center;
             margin-top: 1rem;
+        }
+
+        .file-status {
+            text-align: center;
+            font-size: 0.85rem;
+            color: var(--text-light);
+            margin-top: 0.5rem;
+        }
+
+        .file-status:empty {
+            display: none;
+        }
+
+        .handoff {
+            margin-top: 1.5rem;
+            padding-top: 1.25rem;
+            border-top: 1px solid var(--border);
+            font-size: 0.9rem;
+            color: var(--text-light);
+        }
+
+        .handoff p {
+            margin-bottom: 0.75rem;
         }
 
         .btn-print {
@@ -263,7 +287,10 @@
                 page-break-after: always;
             }
 
+            .site-nav,
             .print-buttons,
+            .file-status,
+            .handoff,
             .btn-primary,
             .btn-add,
             .btn-remove,
@@ -858,8 +885,12 @@
             <div class="print-buttons">
                 <button class="btn-print" onclick="printAll()">Print Entire Design</button>
                 <button class="btn-print" onclick="printFinancialModel()">Print Financial Model</button>
+                <button class="btn-print" onclick="saveToFile()">Save to File</button>
+                <button class="btn-print" onclick="document.getElementById('open-file').click()">Open File</button>
+                <input type="file" id="open-file" accept=".json" onchange="openFromFile(event)" hidden>
                 <button class="btn-print" onclick="resetAll()" style="color: var(--accent);">Reset All</button>
             </div>
+            <p class="file-status" id="file-status" role="status" aria-live="polite"></p>
         </div>
 
         <!-- Market Interface Section -->
@@ -893,6 +924,12 @@
             </div>
             <div class="tree-view" id="financial-tree">
                 <div class="empty-state">Your revenue and cost structure will appear here</div>
+            </div>
+            <div class="handoff">
+                <p><strong>Next: put numbers on it.</strong> This downloads a starter file with your revenue streams and costs already named and every amount set to zero. Open the <a href="../financial-model/">Financial Model</a>, choose <strong>Load Saved Model</strong>, and select the file.</p>
+                <p>Fixed items arrive as monthly operating costs. If you buy something outright, such as vehicles or equipment, re-enter it there as a Fixed Asset.</p>
+                <button class="btn btn-primary" onclick="exportFinancialModel()">Start Financial Model</button>
+                <p class="file-status" id="handoff-status" role="status" aria-live="polite" style="margin-top: 0.75rem;"></p>
             </div>
         </section>
     </div>
@@ -1065,9 +1102,9 @@
         }
 
         function escHtml(s) {
-            const d = document.createElement('div');
-            d.textContent = s;
-            return d.innerHTML;
+            // Quotes matter too: names are placed inside value="..." attributes
+            const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+            return String(s || '').replace(/[&<>"']/g, ch => map[ch]);
         }
 
         // ==================== CHANNEL CRUD ====================
@@ -1766,6 +1803,179 @@
                 saveState();
             }
             renderAll();
+        }
+
+        // ==================== FILES ====================
+
+        function showStatus(id, text) {
+            document.getElementById(id).textContent = text;
+        }
+
+        function downloadJson(data, prefix) {
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `${prefix}-${new Date().toISOString().slice(0, 10)}.json`;
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            URL.revokeObjectURL(url);
+            return link.download;
+        }
+
+        function saveToFile() {
+            const name = downloadJson({
+                kind: 'business-model',
+                version: 1,
+                savedAt: new Date().toISOString(),
+                design: { marketInterface, operationalInfrastructure, registries, channelActivities, counters }
+            }, 'business-model');
+            showStatus('file-status', `Saved ${name}. Share it with your group; they can use Open File to continue.`);
+        }
+
+        // Files are passed between students, so rebuild the design from known
+        // fields only. IDs end up inside onclick attributes and must be numbers.
+        function cleanDesign(raw) {
+            const list = v => Array.isArray(v) ? v : [];
+            const text = v => typeof v === 'string' ? v : '';
+            const num = v => {
+                if (typeof v !== 'number' || !Number.isFinite(v)) throw new Error('Unexpected ID in file');
+                return v;
+            };
+            const pick = (v, allowed) => allowed.includes(v) ? v : allowed[0];
+            const table = (obj, make) => {
+                const out = {};
+                Object.values(obj || {}).forEach(item => { out[num(item.id)] = make(item); });
+                return out;
+            };
+            const reg = raw.registries || {};
+            const channels = table(reg.channels, c => ({ id: c.id, name: text(c.name) }));
+            const activities = table(reg.activities, a => ({
+                id: a.id, name: text(a.name), type: pick(a.type, ['sales', 'marketing'])
+            }));
+            const resources = table(reg.resources, r => ({
+                id: r.id,
+                name: text(r.name),
+                type: pick(r.type, ['resource', 'partnership']),
+                behavior: pick(r.behavior, ['fixed', 'variable']),
+                classification: pick(r.classification, ['direct', 'indirect'])
+            }));
+            const links = {};
+            Object.keys(channels).forEach(id => {
+                links[id] = list((raw.channelActivities || {})[id]).map(num).filter(a => activities[a]);
+            });
+            const customerTypes = list(raw.marketInterface.customerTypes).map(ct => ({
+                id: num(ct.id),
+                name: text(ct.name),
+                revenues: list(ct.revenues).map(r => ({
+                    id: num(r.id),
+                    name: text(r.name),
+                    type: pick(r.type, ['subscription', 'contract', 'item-sold', 'usage']),
+                    channelIds: list(r.channelIds).map(num).filter(c => channels[c])
+                }))
+            }));
+            const oiActivities = list(raw.operationalInfrastructure.activities).map(a => {
+                const fromMarket = a.source === 'market-interface';
+                return {
+                    id: num(a.id),
+                    name: text(a.name),
+                    activityType: pick(a.activityType, ['operational', 'sales', 'marketing']),
+                    source: fromMarket ? 'market-interface' : 'manual',
+                    sourceRef: fromMarket ? num(a.sourceRef) : null,
+                    resourceIds: list(a.resourceIds).map(num).filter(r => resources[r])
+                };
+            });
+            // Recompute counters so new items never reuse an ID from the file
+            const max = ids => Math.max(0, ...ids.map(Number));
+            return {
+                marketInterface: { customerTypes },
+                operationalInfrastructure: { activities: oiActivities },
+                registries: { channels, activities, resources },
+                channelActivities: links,
+                counters: {
+                    customerType: max(customerTypes.map(c => c.id)),
+                    revenue: max(customerTypes.flatMap(c => c.revenues.map(r => r.id))),
+                    channel: max(Object.keys(channels)),
+                    activity: max(Object.keys(activities)),
+                    resource: max(Object.keys(resources))
+                }
+            };
+        }
+
+        async function openFromFile(event) {
+            const file = event.target.files[0];
+            event.target.value = '';
+            if (!file) return;
+
+            let design;
+            try {
+                const data = JSON.parse(await file.text());
+                if (data.kind !== 'business-model') throw new Error('Wrong kind of file');
+                design = cleanDesign(data.design);
+            } catch (err) {
+                showStatus('file-status', `Could not open ${file.name}. Choose a file made with Save to File on this page.`);
+                return;
+            }
+
+            const hasWork = marketInterface.customerTypes.length || operationalInfrastructure.activities.length;
+            if (hasWork && !confirm('Opening this file replaces the design on screen. Continue?')) return;
+
+            ({ marketInterface, operationalInfrastructure, registries, channelActivities, counters } = design);
+            renderAll();
+            saveState();
+            showStatus('file-status', `Opened ${file.name}.`);
+        }
+
+        // Builds a file in the Financial Model tool's save format.
+        // Amounts are zero on purpose: students must supply every number.
+        function buildFinancialModel() {
+            const severalTypes = marketInterface.customerTypes.length > 1;
+            const revenueStreams = marketInterface.customerTypes.flatMap(ct => ct.revenues.map(rev => {
+                const name = rev.name || 'Unnamed revenue stream';
+                return {
+                    name: severalTypes ? `${name} (${ct.name || 'Unnamed customer'})` : name,
+                    pricePerUnit: 0,
+                    unitsPerTransaction: 1,
+                    frequencyPerYear: rev.type === 'subscription' || rev.type === 'usage' ? 12 : 1,
+                    priceGrowthRate: 0,
+                    initialCustomers: 0,
+                    customerGrowthRate: 0,
+                    churnRate: 0,
+                    revenueStartMonth: 1
+                };
+            }));
+
+            // A resource shared by several activities is still one cost
+            const usedIds = new Set(operationalInfrastructure.activities.flatMap(a => a.resourceIds || []));
+            const used = [...usedIds].map(getResource).filter(Boolean);
+
+            return {
+                revenueStreams,
+                operatingAssets: used.filter(r => r.behavior === 'fixed').map(r => ({
+                    name: r.name || 'Unnamed cost', type: 'operating', monthlyCost: 0, growthRate: 0,
+                    daysPayable: 0, scaleWithRevenue: false, preRevenueOnly: false, startMonth: 1
+                })),
+                variableCosts: used.filter(r => r.behavior === 'variable').map(r => ({
+                    name: r.name || 'Unnamed cost', percentOfRevenue: 0, isCOGS: r.classification === 'direct'
+                })),
+                workingCapital: { daysReceivable: 0, daysInventory: 0 },
+                initialCash: 0,
+                fundingRounds: []
+            };
+        }
+
+        function exportFinancialModel() {
+            const model = buildFinancialModel();
+            if (!model.revenueStreams.length) {
+                showStatus('handoff-status', 'Add at least one revenue stream first.');
+                return;
+            }
+            const name = downloadJson({
+                version: '1.0', savedAt: new Date().toISOString(), templateKey: null, model
+            }, 'financial-model-start');
+            const costs = model.operatingAssets.length + model.variableCosts.length;
+            showStatus('handoff-status', `Downloaded ${name}: revenue streams ${model.revenueStreams.length}, costs ${costs}.`);
         }
 
         // ==================== PRINTING ====================
