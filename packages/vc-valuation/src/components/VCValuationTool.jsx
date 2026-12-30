@@ -1,53 +1,19 @@
 import React, { useState, useMemo } from 'react';
 
-const VCValuationTool = () => {
-  // Stage presets with characteristic survival rates
-  const stagePresets = {
-    preSeed: {
-      name: 'Pre-Seed',
-      survivalRate: 0.10,
-      yearsToEstablished: 6,
-      baseDiscount: 0.20,
-      typicalRevenue: 0,
-      typicalMultiple: 20,
-      description: 'Idea stage. High uncertainty, minimal traction. 10% survive to established.'
-    },
-    seed: {
-      name: 'Seed',
-      survivalRate: 0.20,
-      yearsToEstablished: 5,
-      baseDiscount: 0.18,
-      typicalRevenue: 200,
-      typicalMultiple: 15,
-      description: 'Early product, initial customers. 20% survival rate over 5 years.'
-    },
-    seriesA: {
-      name: 'Series A',
-      survivalRate: 0.35,
-      yearsToEstablished: 4,
-      baseDiscount: 0.15,
-      typicalRevenue: 1500,
-      typicalMultiple: 12,
-      description: 'Product-market fit emerging. 35% reach established stage.'
-    },
-    seriesB: {
-      name: 'Series B',
-      survivalRate: 0.50,
-      yearsToEstablished: 3,
-      baseDiscount: 0.12,
-      typicalRevenue: 8000,
-      typicalMultiple: 10,
-      description: 'Scaling operations. 50% survival, more predictable trajectory.'
-    },
-    growth: {
-      name: 'Growth',
-      survivalRate: 0.70,
-      yearsToEstablished: 2,
-      baseDiscount: 0.10,
-      typicalRevenue: 30000,
-      typicalMultiple: 8,
-      description: 'Proven model, scaling aggressively. 70% reach exit/establishment.'
-    }
+const VCValuationTool = ({ onOpenSeedRound }) => {
+  // Illustrative risk by round, shown for reference only. The going-concern
+  // rate is the same for every round: only survival risk changes.
+  const typicalByRound = [
+    { round: 'Pre-Seed', arr: 'None', survival: 0.10, years: 6 },
+    { round: 'Seed', arr: '£200k', survival: 0.20, years: 5 },
+    { round: 'Series A', arr: '£1.5m', survival: 0.35, years: 4 },
+    { round: 'Series B', arr: '£8m', survival: 0.50, years: 3 },
+    { round: 'Growth', arr: '£30m', survival: 0.70, years: 2 }
+  ];
+
+  const riskAdjustedRate = (base, survival, years) => {
+    const annualFailure = 1 - Math.pow(survival, 1 / years);
+    return (base + annualFailure) / (1 - annualFailure);
   };
 
   // Default comparables
@@ -57,7 +23,6 @@ const VCValuationTool = () => {
     { name: 'Comparable C', valuation: 120, revenue: 15, stage: 'Series B' },
   ];
 
-  const [selectedStage, setSelectedStage] = useState('seriesA');
 
   // DCF Inputs
   const [currentRevenue, setCurrentRevenue] = useState(1500); // £k
@@ -71,7 +36,7 @@ const VCValuationTool = () => {
   const [terminalMultiple, setTerminalMultiple] = useState(10);
 
   // Risk Adjustment Inputs
-  const [baseDiscountRate, setBaseDiscountRate] = useState(15);
+  const [baseDiscountRate, setBaseDiscountRate] = useState(12);
   const [survivalRate, setSurvivalRate] = useState(35);
   const [yearsToEstablished, setYearsToEstablished] = useState(4);
 
@@ -85,16 +50,6 @@ const VCValuationTool = () => {
   // Comparables
   const [comparables, setComparables] = useState(defaultComparables);
   const [showComparableEditor, setShowComparableEditor] = useState(false);
-
-  const handleStageChange = (stage) => {
-    setSelectedStage(stage);
-    const preset = stagePresets[stage];
-    setSurvivalRate(preset.survivalRate * 100);
-    setYearsToEstablished(preset.yearsToEstablished);
-    setBaseDiscountRate(preset.baseDiscount * 100);
-    setCurrentRevenue(preset.typicalRevenue);
-    setTerminalMultiple(preset.typicalMultiple);
-  };
 
   const updateComparable = (index, field, value) => {
     setComparables(prev => {
@@ -242,26 +197,31 @@ const VCValuationTool = () => {
           letter-spacing: -0.5px;
         }
 
-        .stage-btn {
-          padding: 12px 18px;
-          border: 1px solid rgba(37, 99, 235, 0.1);
-          background: rgba(241, 245, 249, 0.9);
-          color: #64748b;
-          font-size: 12px;
-          font-weight: 500;
-          cursor: pointer;
-          transition: all 0.2s;
+        .round-guide {
+          background: rgba(37, 99, 235, 0.04);
+          border: 1px solid rgba(37, 99, 235, 0.15);
           border-radius: 6px;
+          padding: 14px 16px;
+          margin-bottom: 28px;
+          font-size: 13px;
+          line-height: 1.5;
+          color: #475569;
         }
-        .stage-btn:hover {
-          background: rgba(226, 232, 240, 0.9);
-          border-color: rgba(37, 99, 235, 0.2);
-          color: #334155;
+        .round-guide-table { overflow-x: auto; margin: 10px 0; }
+        .round-guide table { width: 100%; min-width: 560px; border-collapse: collapse; }
+        .round-guide th, .round-guide td {
+          padding: 5px 10px 5px 0;
+          text-align: left;
+          border-bottom: 1px solid rgba(37, 99, 235, 0.12);
         }
-        .stage-btn.active {
-          background: rgba(37, 99, 235, 0.08);
-          border-color: rgba(37, 99, 235, 0.4);
+        .round-guide button {
+          padding: 0;
+          border: none;
+          background: none;
           color: #2563eb;
+          font: inherit;
+          text-decoration: underline;
+          cursor: pointer;
         }
 
         .panel {
@@ -480,10 +440,6 @@ const VCValuationTool = () => {
           .metric-value {
             font-size: 20px;
           }
-          .stage-btn {
-            padding: 10px 14px;
-            font-size: 11px;
-          }
           .financials-grid {
             font-size: 10px;
             gap: 4px;
@@ -544,34 +500,35 @@ const VCValuationTool = () => {
           </p>
         </div>
 
-        {/* Stage Selection */}
-        <div style={{
-          display: 'flex',
-          gap: '10px',
-          marginBottom: '20px',
-          flexWrap: 'wrap'
-        }}>
-          {Object.entries(stagePresets).map(([key, preset]) => (
-            <button
-              key={key}
-              className={`stage-btn ${selectedStage === key ? 'active' : ''}`}
-              onClick={() => handleStageChange(key)}
-            >
-              {preset.name}
-            </button>
-          ))}
-        </div>
-
-        <div style={{
-          background: 'rgba(37, 99, 235, 0.04)',
-          border: '1px solid rgba(37, 99, 235, 0.08)',
-          borderRadius: '6px',
-          padding: '12px 16px',
-          marginBottom: '28px',
-          fontSize: '12px',
-          color: '#64748b'
-        }}>
-          {stagePresets[selectedStage]?.description}
+        {/* Typical values by round */}
+        <div className="round-guide">
+          <strong>Typical starting points by round.</strong> These are illustrative, not rules.
+          The base discount rate is for the established company, so it stays the same in every round.
+          What changes is the risk of getting there, and that drives the risk-adjusted rate.
+          <div className="round-guide-table">
+            <table>
+              <thead>
+                <tr>
+                  {['Round', 'Current ARR', 'Survival rate', 'Years to established', `Risk-adjusted rate (base ${baseDiscountRate}%)`].map(h => (
+                    <th key={h} scope="col">{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {typicalByRound.map(({ round, arr, survival, years }) => (
+                  <tr key={round}>
+                    <th scope="row">{round}</th>
+                    <td>{arr}</td>
+                    <td>{Math.round(survival * 100)}%</td>
+                    <td>{years}</td>
+                    <td>{(riskAdjustedRate(baseDiscountRate / 100, survival, years) * 100).toFixed(0)}%</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          This page grows today&apos;s revenue, so it needs some to start from. If the venture has none yet,
+          use the <button type="button" onClick={onOpenSeedRound}>Seed Round tab</button>.
         </div>
 
         {/* Main Grid */}
@@ -589,7 +546,7 @@ const VCValuationTool = () => {
                 </div>
                 <input
                   type="range"
-                  min="0"
+                  min="100"
                   max="50000"
                   step="100"
                   value={currentRevenue}

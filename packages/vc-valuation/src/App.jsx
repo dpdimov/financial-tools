@@ -37,7 +37,7 @@ function App() {
         ))}
       </div>
       {/* Both stay mounted so switching tabs keeps the inputs */}
-      <div hidden={tab !== 'company'}><VCValuationTool /></div>
+      <div hidden={tab !== 'company'}><VCValuationTool onOpenSeedRound={() => selectTab('seed')} /></div>
       <div hidden={tab !== 'seed'}><SeedRoundView /></div>
     </>
   )

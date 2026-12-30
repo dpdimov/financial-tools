@@ -314,7 +314,9 @@ The triangulation across three methods is itself a decomposition principle: no s
 Annual failure rate = 1 − survival_rate^(1/years_to_established)
 Adjusted rate = (base_rate + failure_rate) / (1 − failure_rate)
 ```
-Example: 35% survival over 4 years → 23% annual failure → 15% base rate becomes ~50% effective rate.
+Example: 35% survival over 4 years → 23% annual failure → 12% base rate becomes ~46% effective rate.
+
+The base rate is for the established company (the going concern), so it is the same at every round. Only survival risk changes, and that moves the risk-adjusted rate.
 
 **DCF**
 ```
@@ -353,7 +355,7 @@ Venture risk enters once, as the probability of getting there. The rate covers o
 
 ### How to Think About the Inputs
 
-**The stage preset is your starting point, not your answer.** Selecting "Series A" pre-fills survival rate (35%), years to established (4), and base discount rate (15%). These are market averages. If you believe a specific company is lower-risk than a typical Series A, adjust the survival rate upward — but be prepared to explain why.
+**The table of typical values is your starting point, not your answer.** For Series A it suggests a survival rate of 35% and 4 years to established. These are illustrative figures. The base discount rate does not change by round, because it belongs to the established company. If you believe a specific company is lower-risk than a typical Series A, adjust the survival rate upward — but be prepared to explain why.
 
 **Survival rate is the single most powerful lever.** Moving survival from 35% to 50% dramatically reduces the risk-adjusted discount rate, which in turn dramatically increases the DCF valuation. That tells you something important: de-risking (Tool 3) is the most value-creative activity a startup can undertake. It's not just about reducing risk — it directly increases what the company is worth.
 
